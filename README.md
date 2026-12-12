@@ -11,11 +11,17 @@ To get a file, click its name in the table. Then click the download button.
 
 <img src="christmas/numbers/preview.svg" alt="Numbers 1 to 20 on Christmas tags" width="330"> <img src="christmas/advent-tree/advent-tree.svg" alt="Advent tree with ornaments 1 to 24" width="330">
 
-| Project | File to upload | Size in Design Space | Pen layers | Cut layer |
-|---|---|---|---|---|
-| **numbers**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/numbers/sheet.svg) | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
-| **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
-| **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | W 11 cm, H 3.4 cm | 2: black, green | the tag |
+| Project | File to upload | Save as | Size in Design Space | Pen layers | Cut layer |
+|---|---|---|---|---|---|
+| **numbers**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/numbers/sheet.svg) | `christmas numbers 2026-12-12` | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
+| **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | `christmas advent-tree 2026-12-12` | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
+| **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | `christmas advent-tree test tag 2026-12-12` | W 11 cm, H 3.4 cm | 2: black, green | the tag |
+
+Design Space has no project file that you can download or share.
+Your saved project is a copy that you make from the SVG file.
+"Save as" is the name for that copy. The date in it is the date of the file.
+If the table shows a newer date than your saved project, the file changed.
+Then delete your saved project and the old upload, and make the project again.
 
 All pen lines are for a 0.4 mm pen.
 The numbers sheet has two 1.5 mm pen ticks on the waste, at opposite corners. They are intended.
@@ -52,7 +58,8 @@ You need:
    To use fewer pens, give more layers the same pen.
 9. Press Cmd+A (Ctrl+A on Windows). Click Attach in the Layers panel.
    Expected result: the Layers panel shows one set with the name Attach. All layers are in it.
-10. Save the project. The next time, open the saved project and start at step 11.
+10. Save the project. Use the name from the "Save as" column of the table.
+    The next time, open the saved project and start at step 11.
 11. Click Make. Do not touch the machine.
 12. Look at the list of loads.
     Expected result: there is only Load 1. Its picture shows the pen lines on the cut shapes.
