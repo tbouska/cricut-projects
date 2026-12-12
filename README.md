@@ -1,25 +1,32 @@
 # cricut-projects
 
-Cut files for a Cricut Maker 5, in one folder per project: `<category>/<project>/`.
-A category is an occasion, for example `christmas`.
-Each folder holds only the final files.
+Pen-and-cut files for the Cricut Maker 5. Each project is one SVG file that you upload to Design Space.
+You can use the files if you name the author and do not sell them. See [Licence](#licence).
 
 ## Projects
 
+To get a file, click its name in the table. Then click the download button.
+
 ### christmas
 
-| Project | Upload this file | Size in Design Space | Pen layers | Cut layer |
+<img src="christmas/numbers/preview.svg" alt="Numbers 1 to 20 on Christmas tags" width="330"> <img src="christmas/advent-tree/advent-tree.svg" alt="Advent tree with ornaments 1 to 24" width="330">
+
+| Project | File to upload | Size in Design Space | Pen layers | Cut layer |
 |---|---|---|---|---|
-| **numbers**: 1 to 20 on 20 tags, one A4 sheet | `christmas/numbers/sheet.svg` | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
-| **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | `christmas/advent-tree/advent-tree.svg` | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
-| **advent-tree test tag**: small practice piece (optional) | `christmas/advent-tree/advent-tree-test-tag.svg` | W 11 cm, H 3.4 cm | 2: black, green | the tag |
+| **numbers**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/numbers/sheet.svg) | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
+| **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
+| **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | W 11 cm, H 3.4 cm | 2: black, green | the tag |
 
 All pen lines are for a 0.4 mm pen.
 The numbers sheet has two 1.5 mm pen ticks on the waste, at opposite corners. They are intended.
+A `generate.py` file is the author's tool. You do not need it.
 
 ## Draw and cut in one load
 
 **The rule: put all layers in one Attach set. Start only when Design Space shows one load.**
+
+If the pen and the cut run as two loads, Design Space puts each layer on the mat by its own size.
+Then the drawing does not match the cut.
 
 You need:
 
@@ -31,7 +38,7 @@ You need:
 
 1. Start a new project. Make sure that the machine is Maker 5.
 2. Click Upload in the panel to the left of the Canvas. Click Upload Image.
-3. Click Browse and select the file from the table. Click Continue, then click Upload.
+3. Click Browse and select the file that you downloaded. Click Continue, then click Upload.
    Expected result: the design is on the Canvas as one group.
    If it is not on the Canvas, select it in your uploads and click Add to Canvas.
 4. Select the design. Compare W and H above the Canvas with the size in the table.
@@ -43,7 +50,7 @@ You need:
 8. Click one pen layer. Click the colour square next to Operation. Select the pen that you will use.
    Do this step for each pen layer. Design Space asks for each different pen.
    To use fewer pens, give more layers the same pen.
-9. Press Cmd+A. Click Attach in the Layers panel.
+9. Press Cmd+A (Ctrl+A on Windows). Click Attach in the Layers panel.
    Expected result: the Layers panel shows one set with the name Attach. All layers are in it.
 10. Save the project. The next time, open the saved project and start at step 11.
 11. Click Make. Do not touch the machine.
@@ -81,28 +88,23 @@ To stop a job at any time, click Cancel in Design Space. Wait until the machine 
 | 5, 7, 8 | Cricut help: [Selecting Operation](https://help.cricut.com/hc/en-us/articles/26922998476183-Design-Space-Selecting-Operation) |
 | 6 | A tutorial, not Cricut. If Shift does not add a layer, do step 7 for one layer at a time. |
 | 9 | Cricut help: [How to use Attach](https://help.cricut.com/hc/en-us/articles/360009380514-How-to-use-Attach-in-Design-Space) |
-| 12, 13, 14 | The Design Space screen on this computer on 2026-12-11. It showed Load 1 and Load 2, On Mat, 30.5 cm x 30.5 cm. |
+| 12, 13, 14 | The author's Design Space screen on 2026-12-11. It showed Load 1 and Load 2, On Mat, 30.5 cm x 30.5 cm. |
 | 18, 22, 23 | Cricut help: [Change tools in Maker 5](https://help.cricut.com/hc/en-us/articles/42954444882583-How-to-install-remove-and-change-tools-in-Cricut-Maker-5) |
 | 20, 25 and the Cancel rule | Cricut help: [How to use Maker 5](https://help.cricut.com/hc/en-us/articles/42865106448279-How-to-use-Cricut-Maker-5) |
-| 20, 21, 24 | The Design Space log of this machine, 2026-12-11 at 15:24: load, draw, stop, Go/Pause, cut, in one job. |
+| 20, 21, 24 | The Design Space log of the author's Maker 5, 2026-12-11: load, draw, stop, Go/Pause, cut, in one job. |
 
 Not confirmed:
 
 - Step 15. The position where Design Space puts the design on the mat picture is not documented. Do the check.
-- Step 22 on this machine. No job with more than one pen colour is in the log.
+- Step 22 on the author's machine. No job with more than one pen colour is in its log.
 - The Cricut help pages were read through a search summary, not directly.
+- The steps at the machine are for the Maker 5 only.
 
-What went wrong on 2026-12-11: the log shows two jobs. The pen job ran at 15:10, the mat was unloaded, and the knife job ran at 15:15.
-The numbers were cut off their tags. The probable cause is that Design Space put each layer on the mat by its own size.
-Earlier that day, three loads failed while the load type was not On Mat.
+The rule comes from a failed cut on 2026-12-11. The log shows two jobs: the pen job, an unload, then the knife job.
+The numbers were cut off their tags.
 
-## Make the numbers sheet again
+## Licence
 
-```bash
-uv run --script christmas/numbers/generate.py
-```
-
-The script writes `sheet.svg`, `preview.svg` and `pieces/` next to itself.
-Then it measures each piece with `check_design.py` from the `design-cricut` skill (`~/.agents/skills/design-cricut/`).
-It fails when a piece is out of limits.
-The advent tree has no generator. Its SVG files are the source.
+Copyright © 2026 Tomáš Bouška. The files are under [CC BY-NC 4.0](LICENSE).
+You can use, change and share them if you name the author and link to this repository.
+Do not sell the files or the things that you make from them.

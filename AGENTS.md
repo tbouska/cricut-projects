@@ -23,16 +23,24 @@ Store only the final files. Do not put a version in a file name or in the text. 
 
 ## Instructions for the user
 
-README.md holds the one procedure to draw and cut in one load. The user had a failed cut on 2026-12-11.
-When a project is added or changed, update its row in the README table: upload file, size, pen layers, cut layer.
-When the procedure changes, say in "What is confirmed" where each fact comes from.
+The repository is public. README.md is for people who download the SVG files and cut them.
+They do not run the generator, so keep generator details in this file, not in README.md.
+
+README.md holds the one procedure to draw and cut in one load. The author had a failed cut on 2026-12-11.
+When a project is added or changed, update its row in the README table: file, size, pen layers, cut layer.
+Also add or update its picture above the table.
+When the procedure changes, say in "Where each step comes from" where each fact comes from.
+
+The files are under CC BY-NC 4.0 (`LICENSE`): use with the author's name, no sale.
+Do not add material that the author cannot license in this way.
 
 ## Commands
 
-- Make and check a project: `uv run --script <project>/generate.py`.
+- Make and check a project: `uv run --script <category>/<project>/generate.py`.
+  It writes `sheet.svg`, `preview.svg` and `pieces/` next to itself.
   It exits nonzero when a piece fails `check_design.py`.
 - Render a preview on macOS:
-  `sips -s format png -Z 2400 <project>/preview.svg --out <project>/preview.png`.
+  `sips -s format png -Z 2400 <category>/<project>/preview.svg --out <category>/<project>/preview.png`.
 
 ## Invariants
 
