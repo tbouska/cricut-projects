@@ -1,0 +1,4 @@
+.DS_Store
+# made again by generate.py or a renderer
+pieces/
+*.png

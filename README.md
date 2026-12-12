@@ -1,0 +1,108 @@
+# cricut-projects
+
+Cut files for a Cricut Maker 5, in one folder per project: `<category>/<project>/`.
+A category is an occasion, for example `christmas`.
+Each folder holds only the final files.
+
+## Projects
+
+### christmas
+
+| Project | Upload this file | Size in Design Space | Pen layers | Cut layer |
+|---|---|---|---|---|
+| **numbers**: 1 to 20 on 20 tags, one A4 sheet | `christmas/numbers/sheet.svg` | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
+| **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | `christmas/advent-tree/advent-tree.svg` | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
+| **advent-tree test tag**: small practice piece (optional) | `christmas/advent-tree/advent-tree-test-tag.svg` | W 11 cm, H 3.4 cm | 2: black, green | the tag |
+
+All pen lines are for a 0.4 mm pen.
+The numbers sheet has two 1.5 mm pen ticks on the waste, at opposite corners. They are intended.
+
+## Draw and cut in one load
+
+**The rule: put all layers in one Attach set. Start only when Design Space shows one load.**
+
+You need:
+
+- A4 cardstock and a 30.5 x 30.5 cm (12 x 12 in) mat.
+- The cutting blade in the Tool Clamp (2).
+- One 0.4 mm pen for the Maker 5 for each pen colour that you use.
+
+### In Design Space
+
+1. Start a new project. Make sure that the machine is Maker 5.
+2. Click Upload in the panel to the left of the Canvas. Click Upload Image.
+3. Click Browse and select the file from the table. Click Continue, then click Upload.
+   Expected result: the design is on the Canvas as one group.
+   If it is not on the Canvas, select it in your uploads and click Add to Canvas.
+4. Select the design. Compare W and H above the Canvas with the size in the table.
+   If the size is different, keep the lock between W and H closed and type the W from the table.
+5. In the Layers panel, click a layer that shows only thin lines. This is a pen layer.
+6. If the table shows more than one pen layer, hold Shift and click each of the other line layers.
+7. Open the Operation list above the Canvas. Select Pen.
+   Expected result: each line layer shows Pen. The filled layer shows Basic Cut.
+8. Click one pen layer. Click the colour square next to Operation. Select the pen that you will use.
+   Do this step for each pen layer. Design Space asks for each different pen.
+   To use fewer pens, give more layers the same pen.
+9. Press Cmd+A. Click Attach in the Layers panel.
+   Expected result: the Layers panel shows one set with the name Attach. All layers are in it.
+10. Save the project. The next time, open the saved project and start at step 11.
+11. Click Make. Do not touch the machine.
+12. Look at the list of loads.
+    Expected result: there is only Load 1. Its picture shows the pen lines on the cut shapes.
+13. If there is a Load 2, do not continue. Go back to the Canvas and do step 9 again.
+14. Make sure that the load type is On Mat, the size is 30.5 cm x 30.5 cm, and Mirror is off.
+15. Make sure that the design is fully in the top-left 21 x 29.7 cm of the mat picture.
+    If it is not, move the design there. Do not turn it.
+16. Go on to the material step. Select your cardstock as the material.
+
+### At the machine
+
+To stop a job at any time, click Cancel in Design Space. Wait until the machine stops. Then press Unload.
+
+17. Put the A4 sheet on the mat. Use portrait direction and the top-left corner of the grid.
+18. When Design Space shows the tools, push the pen into the Pen Holder (1) until it clicks.
+    Keep the blade in the Tool Clamp (2).
+19. Warning: the machine starts to draw immediately after it loads the mat. Do steps 17 and 18 first.
+20. Put the mat under the two guides and against the rollers. Press the flashing Go/Pause button one time.
+    Expected result: the machine loads the mat, measures it, and draws.
+21. The machine stops after the drawing. Do not press Unload. Do not move the mat.
+22. If Design Space asks for a different pen, change the pen. Then press Go/Pause.
+    Do this step again for each pen.
+23. When Design Space tells you to remove the pen, remove it.
+    If the pen stays in the Pen Holder, it draws along the cut lines.
+24. Press Go/Pause. The machine cuts.
+25. When Design Space shows that the cut is complete, press Unload.
+
+### Where each step comes from
+
+| Steps | Source |
+|---|---|
+| 2, 3 | Cricut help: [How to upload images](https://help.cricut.com/hc/en-us/articles/360009556313-How-to-upload-images-into-Design-Space) |
+| 5, 7, 8 | Cricut help: [Selecting Operation](https://help.cricut.com/hc/en-us/articles/26922998476183-Design-Space-Selecting-Operation) |
+| 6 | A tutorial, not Cricut. If Shift does not add a layer, do step 7 for one layer at a time. |
+| 9 | Cricut help: [How to use Attach](https://help.cricut.com/hc/en-us/articles/360009380514-How-to-use-Attach-in-Design-Space) |
+| 12, 13, 14 | The Design Space screen on this computer on 2026-12-11. It showed Load 1 and Load 2, On Mat, 30.5 cm x 30.5 cm. |
+| 18, 22, 23 | Cricut help: [Change tools in Maker 5](https://help.cricut.com/hc/en-us/articles/42954444882583-How-to-install-remove-and-change-tools-in-Cricut-Maker-5) |
+| 20, 25 and the Cancel rule | Cricut help: [How to use Maker 5](https://help.cricut.com/hc/en-us/articles/42865106448279-How-to-use-Cricut-Maker-5) |
+| 20, 21, 24 | The Design Space log of this machine, 2026-12-11 at 15:24: load, draw, stop, Go/Pause, cut, in one job. |
+
+Not confirmed:
+
+- Step 15. The position where Design Space puts the design on the mat picture is not documented. Do the check.
+- Step 22 on this machine. No job with more than one pen colour is in the log.
+- The Cricut help pages were read through a search summary, not directly.
+
+What went wrong on 2026-12-11: the log shows two jobs. The pen job ran at 15:10, the mat was unloaded, and the knife job ran at 15:15.
+The numbers were cut off their tags. The probable cause is that Design Space put each layer on the mat by its own size.
+Earlier that day, three loads failed while the load type was not On Mat.
+
+## Make the numbers sheet again
+
+```bash
+uv run --script christmas/numbers/generate.py
+```
+
+The script writes `sheet.svg`, `preview.svg` and `pieces/` next to itself.
+Then it measures each piece with `check_design.py` from the `design-cricut` skill (`~/.agents/skills/design-cricut/`).
+It fails when a piece is out of limits.
+The advent tree has no generator. Its SVG files are the source.
