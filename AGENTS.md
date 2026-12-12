@@ -47,6 +47,9 @@ and no import. Cricut keeps a project with an uploaded image private, so a share
 - Then tell the author in the report, as a required step: delete the Design Space project and the upload
   with the old date, and make the project again from the new file.
 - Change shapes only in this repository. In Design Space, set only operation, pen and Attach.
+- The author's saved projects are copied to the private repository `tbouska/cricut-projects-private`.
+  To check a saved project against a file here, use the `compare` command of the `backup-cricut-projects` skill.
+  It checks layer names, operations, hidden layers, Attach, mirror and size.
 - The date is the sync key, not a version. Do not add other version text.
 
 ## Commands
