@@ -51,4 +51,7 @@ Do not add material that the author cannot license in this way.
   Design Space places layers that are not attached by their own size.
   This is the probable cause of the shifted numbers in `christmas/numbers` on 2026-12-11.
   The Design Space log confirms that the failed run was two jobs with an unload between them.
+- The repository cannot hold a finished Design Space project. Design Space saves projects in the Cricut cloud
+  and has no export. Cricut keeps a project with an uploaded image private, so a share link is not possible
+  (checked 2026-12-12). The SVG file and the README procedure are the deliverable.
 - This repository has no releases and no CHANGELOG.
