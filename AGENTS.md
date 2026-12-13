@@ -27,8 +27,7 @@ The repository is public. README.md is for people who download the SVG files and
 They do not run the generator, so keep generator details in this file, not in README.md.
 
 README.md holds the one procedure to draw and cut in one load. The author had a failed cut on 2026-12-11.
-When a project is added or changed, update its row in the README table: file, save-as name, size, pen layers,
-cut layer. Also add or update its picture above the table.
+When a project is added or changed, update its row in the README table: file, size, pen layers, cut layer. Also add or update its picture above the table.
 When the procedure changes, say in "Where each step comes from" where each fact comes from.
 
 The files are under CC BY-NC 4.0 (`LICENSE`): use with the author's name, no sale.
@@ -41,16 +40,16 @@ README steps 1 to 10. Nothing syncs it. Design Space saves projects in the Cricu
 and no import. Cricut keeps a project with an uploaded image private, so a share link is not possible
 (checked 2026-12-12).
 
-- The copy has the name from the "Save as" column of the README table: `<category> <project> <file date>`.
-  The file date is the date of the last commit that changed the SVG file.
-- When you change a tracked SVG file, set the date in "Save as" in the same commit.
-- Then tell the author in the report, as a required step: delete the Design Space project and the upload
-  with the old date, and make the project again from the new file.
-- Change shapes only in this repository. In Design Space, set only operation, pen and Attach.
+- The README gives no name for the copy. Each person names their own project. The author removed a
+  "Save as" column on 2026-12-13 because it could confuse. Do not add it again.
 - The author's saved projects are copied to the private repository `tbouska/cricut-projects-private`.
-  To check a saved project against a file here, use the `compare` command of the `backup-cricut-projects` skill.
-  It checks layer names, operations, hidden layers, Attach, mirror and size.
-- The date is the sync key, not a version. Do not add other version text.
+  Its README lists which Design Space project belongs to which file here.
+- When you change a tracked SVG file, tell the author in the report, as a required step: delete the
+  Design Space project and the old upload, and make the project again from the new file.
+- Change shapes only in this repository. In Design Space, set only operation, pen and Attach.
+- To check a saved project against a file here, use the `compare` command of the `backup-cricut-projects` skill.
+  It checks layer names, operations, hidden layers, Attach, mirror, and the place and size of each layer.
+  This check is the sync check. Do not add dates or version text for it.
 
 ## Commands
 
