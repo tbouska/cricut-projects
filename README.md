@@ -9,11 +9,11 @@ To get a file, click its name in the table. Then click the download button.
 
 ### christmas
 
-<img src="christmas/numbers/preview.svg" alt="Numbers 1 to 20 on Christmas tags" width="330"> <img src="christmas/advent-tree/advent-tree.svg" alt="Advent tree with ornaments 1 to 24" width="330">
+<img src="christmas/secret-santa-numbers/preview.svg" alt="Numbers 1 to 20 on Christmas tags" width="330"> <img src="christmas/advent-tree/advent-tree.svg" alt="Advent tree with ornaments 1 to 24" width="330">
 
 | Project | File to upload | Size in Design Space | Pen layers | Cut layer |
 |---|---|---|---|---|
-| **numbers**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/numbers/sheet.svg) | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
+| **secret-santa-numbers**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/secret-santa-numbers/sheet.svg) | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
 | **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
 | **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | W 11 cm, H 3.4 cm | 2: black, green | the tag |
 
@@ -23,7 +23,7 @@ If a file here changes after you made your project, your project is old.
 Then delete your saved project and the old upload, and make the project again.
 
 All pen lines are for a 0.4 mm pen.
-The numbers sheet has two 1.5 mm pen ticks on the waste, at opposite corners. They are intended.
+The secret-santa-numbers sheet has two 1.5 mm pen ticks on the waste, at opposite corners. They are intended.
 A `generate.py` file is the author's tool. You do not need it.
 
 ## Draw and cut in one load

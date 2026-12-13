@@ -66,7 +66,7 @@ and no import. Cricut keeps a project with an uploaded image private, so a share
 - Geometry is in millimetres, from named parameters at the top of `generate.py`.
 - The pen layer and the cut layer of a sheet have the same bounding box.
   Design Space places layers that are not attached by their own size.
-  This is the probable cause of the shifted numbers in `christmas/numbers` on 2026-12-11.
+  This is the probable cause of the shifted numbers in `christmas/secret-santa-numbers` on 2026-12-11.
   The Design Space log confirms that the failed run was two jobs with an unload between them.
 - The SVG file and the README procedure are the deliverable. See "Sync with Design Space".
 - This repository has no releases and no CHANGELOG.
