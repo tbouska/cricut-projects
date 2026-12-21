@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["shapely>=2.1,<3"]
+# dependencies = ["shapely>=2.1,<3", "fonttools>=4.50"]
 # ///
 """Generate a 60 x 130 mm Christmas tree tag in two layers, Cricut Maker 5, cut only.
 
@@ -11,12 +11,13 @@ Writes the Design Space sheet, a labelled preview and one analysis file per laye
 then measures both layers with the design-cricut checker. Exits nonzero on any failure.
 """
 
-import math
 import subprocess
 import sys
 from pathlib import Path
 
-from shapely import LineString, Point, Polygon, box, unary_union
+from fontTools.pens.basePen import BasePen
+from fontTools.ttLib import TTFont
+from shapely import Point, Polygon, box, unary_union
 from shapely.affinity import scale, translate
 from shapely.geometry.polygon import orient
 
@@ -33,15 +34,17 @@ HOLE_D = 5.0
 HOLE_Y = 8.0
 TIP_R = HOLE_Y  # rounded tip around the hole: 5.5 mm of card between hole and edge
 
-# Name cut-out "Děda" (mm). Strokes are flat-capped, so the ink is STROKE wide.
-STROKE = 2.6  # width of a letter stroke
-GAP = 2.4 # stencil gap that lets a counter hang on the card (green, glued to white)
-CAP = 15.0  # centreline height of D and d
-XH = 11.0  # centreline height of e and a
-LETTER_GAP = 4.5  # blank between two stacked letters
-NAME_TOP = 28.0
+# Name cut-out (mm): Nunito ExtraBold (SIL OFL, see OFL.txt), the letters of NAME only.
+NAME = "Děda"
+FONT = OUT / "Nunito-ExtraBold-Deda.ttf"
+CAP = 18.0  # height of the capital D
+BRIDGE = 2.2  # width of the card that holds the inside of a letter (green, glued to white)
+SLIT = {"D": "down", "ě": "right", "d": "left", "a": "left"}  # side of the stencil slit
+MARK_CLEAR = 2.2  # card between the caron and the e
+LETTER_GAP = 5.0# blank between two stacked letters
+NAME_TOP = 27.0
 ROUND = 0.8  # corner radius on every outline
-STEP = 3  # degrees per arc segment: worst-case flattening error 0.004 mm
+FLATTEN = 0.02  # worst-case curve flattening error of a glyph, mm
 
 # Limits (mm), design choices for ~200 gsm cardstock
 HOLE_MIN = 2.5  # narrowest cut-out: the caron arms
@@ -49,73 +52,80 @@ BRIDGE_MIN = 1.8
 EDGE_MIN = 3.0  # cut-out to outline
 
 
-def arc(cx, cy, rx, ry, a0, a1):
-    n = max(2, round(abs(a1 - a0) / STEP))
-    angles = [math.radians(a0 + (a1 - a0) * i / n) for i in range(n + 1)]
-    return [(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in angles]
+class FlatPen(BasePen):
+    """Collect the contours of a glyph as lists of points, curves flattened."""
+
+    def __init__(self, glyph_set):
+        super().__init__(glyph_set)
+        self.rings, self.ring = [], []
+
+    def _moveTo(self, pt):
+        self.ring = [pt]
+
+    def _lineTo(self, pt):
+        self.ring.append(pt)
+
+    def _curveToOne(self, p1, p2, p3):
+        p0 = self.ring[-1]
+        for i in range(1, 17):  # 16 steps: error far below FLATTEN at this size
+            t = i / 16
+            k = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3)
+            self.ring.append(
+                tuple(sum(w * p[j] for w, p in zip(k, (p0, p1, p2, p3))) for j in (0, 1)),
+            )
+
+    def _closePath(self):
+        self.rings.append(self.ring)
 
 
-def ink(points):
-    return LineString(points).buffer(STROKE / 2, cap_style="flat", join_style="round")
+def glyph(font, char):
+    """Glyph outline in font units, y up, even-odd so counters stay holes."""
+    glyph_set = font.getGlyphSet()
+    pen = FlatPen(glyph_set)
+    glyph_set[font.getBestCmap()[ord(char)]].draw(pen)
+    polys = [Polygon(ring).buffer(0) for ring in pen.rings]  # buffer(0): repair overlaps
+    # Nonzero winding: contours that turn like the biggest one add ink, the others are counters.
+    turn = [Polygon(ring).exterior.is_ccw for ring in pen.rings]
+    main = turn[max(range(len(polys)), key=lambda i: polys[i].area)]
+    ink = unary_union([p for p, t in zip(polys, turn) if t == main])
+    return ink.difference(unary_union([p for p, t in zip(polys, turn) if t != main]))
 
 
-def stem_and_bowl(stem_top, height, width):
-    """d-like letter: stem on the right, bowl open at the bottom right.
-
-    The bowl is a C: it joins the stem at the top and stops GAP short of it at the bottom.
-    """
-    s, rx = STROKE / 2, 5.0
-    y0 = height - XH  # top of the bowl
-    stem = [(width, stem_top - s), (width, height + s)]
-    bowl = (
-        [(width, y0), (rx, y0)]
-        + arc(rx, y0 + XH / 2, rx, XH / 2, -90, -270)[1:]
-        + [(width - s - GAP, height)]
-    )
-    return unary_union([ink(stem), ink(bowl)])
-
-
-def letter_d():
-    return stem_and_bowl(0, CAP, XH)
-
-
-def letter_a():
-    return stem_and_bowl(CAP - XH, CAP, XH)  # same bowl, stem as tall as the bowl
-
-
-def letter_cap_d():
-    s, cw, rx = STROKE / 2, 12.0, 6.5
-    stem = [(0, -s), (0, CAP + s)]
-    bowl = (
-        [(0, 0), (cw - rx, 0)]
-        + arc(cw - rx, CAP / 2, rx, CAP / 2, -90, 90)[1:]
-        + [(s + GAP, CAP)]
-    )
-    return unary_union([ink(stem), ink(bowl)])
-
-
-def letter_e_caron():
-    """e with its bar joined at the right and broken at the left, plus the caron."""
-    s, r = STROKE / 2, XH / 2
-    ring = arc(r, r, r, r, 0, -300)
-    bar = [(2 * r, r), (s + GAP, r)]
-    caron = [(r - 3.5, -9.0), (r, -5.2), (r + 3.5, -9.0)]
-    return unary_union([ink(ring), ink(bar), ink(caron)])
-
-
-LETTERS = [letter_cap_d, letter_e_caron, letter_d, letter_a]  # D ě d a
+def bridged(shape, side):
+    """Open every counter to the outside with a slit through the stroke on one side."""
+    x0, _, x1, y1 = shape.bounds
+    b = BRIDGE / 2
+    slits = []
+    for part in getattr(shape, "geoms", [shape]):
+        for counter in part.interiors:
+            cx, cy = Polygon(counter).centroid.coords[0]
+            slits.append(
+                {
+                    "down": box(cx - b, cy, cx + b, y1 + 1),
+                    "left": box(x0 - 1, cy - b, cx, cy + b),
+                    "right": box(cx, cy - b, x1 + 1, cy + b),
+                }[side],
+            )
+    return shape.difference(unary_union(slits)) if slits else shape
 
 
 def name_shape():
     """Letters stacked top to bottom, each centred on the tag axis."""
+    font = TTFont(FONT)
+    k = CAP / glyph(font, NAME[0]).bounds[3]  # mm per font unit, from the capital
     parts, y = [], NAME_TOP
-    for build in LETTERS:
-        shape = build()
+    for char in NAME:
+        shape = scale(glyph(font, char), k, -k, origin=(0, 0))  # y down
+        shape = bridged(shape, SLIT[char])
+        marks = sorted(getattr(shape, "geoms", [shape]), key=lambda g: g.centroid.y)
+        if len(marks) > 1:  # the caron: lift it clear of the letter so the card between holds
+            body = unary_union(marks[1:])
+            lift = max(0.0, MARK_CLEAR - marks[0].distance(body))
+            shape = unary_union([translate(marks[0], 0, -lift), body])
         x0, y0, x1, y1 = shape.bounds
         parts.append(translate(shape, CX - (x0 + x1) / 2, y - y0))
         y += (y1 - y0) + LETTER_GAP
-    shape = unary_union(parts)
-    return shape.buffer(-ROUND / 2).buffer(ROUND / 2)  # round convex corners
+    return unary_union(parts).simplify(FLATTEN / 4)
 
 
 # --- The tree --------------------------------------------------------------------------
@@ -130,7 +140,9 @@ def tree():
     shape = unary_union(tiers)
     shape = shape.buffer(ROUND).buffer(-2 * ROUND).buffer(ROUND)
     x0, y0, x1, y1 = shape.bounds  # rounding trims the corners: stretch back to W x H
-    return scale(translate(shape, -x0, -y0), W / (x1 - x0), H / (y1 - y0), origin=(0, 0))
+    return scale(
+        translate(shape, -x0, -y0), W / (x1 - x0), H / (y1 - y0), origin=(0, 0)
+    )
 
 
 def hole():
@@ -142,13 +154,16 @@ def cut_d(shape):
     shape = orient(shape)
     rings = (shape.exterior, *shape.interiors)
     return " ".join(
-        "M" + " L".join(f"{x:.3f} {y:.3f}" for x, y in r.coords[:-1]) + " Z" for r in rings
+        "M" + " L".join(f"{x:.3f} {y:.3f}" for x, y in r.coords[:-1]) + " Z"
+        for r in rings
     )
 
 
 def svg(width, height, *body):
     head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.3f}mm" height="{height:.3f}mm"'
-    return "\n".join([f'{head} viewBox="0 0 {width:.3f} {height:.3f}">', *body, "</svg>", ""])
+    return "\n".join(
+        [f'{head} viewBox="0 0 {width:.3f} {height:.3f}">', *body, "</svg>", ""]
+    )
 
 
 def path(ident, fill, shape, extra=""):
@@ -166,15 +181,26 @@ def main() -> int:
     margin = outline.boundary.distance(letters)
     assert margin >= EDGE_MIN, f"name is {margin:.2f} mm from the edge"
     assert letters.distance(cut_hole) >= EDGE_MIN, "name touches the hole"
-    print(f"name is {margin:.2f} mm from the edge, {letters.bounds[3] - letters.bounds[1]:.1f} mm tall")
+    print(
+        f"name is {margin:.2f} mm from the edge, {letters.bounds[3] - letters.bounds[1]:.1f} mm tall"
+    )
 
     pieces = OUT / "pieces"
     pieces.mkdir(exist_ok=True)
     failed = []
     for name, shape in (("white", white), ("green", green)):
         piece = pieces / f"{name}.svg"
-        piece.write_text(svg(W, H, path("cut", WHITE if name == "white" else GREEN, shape)))
-        limits = ["--hole-mm", HOLE_MIN, "--bridge-mm", BRIDGE_MIN, "--edge-mm", EDGE_MIN]
+        piece.write_text(
+            svg(W, H, path("cut", WHITE if name == "white" else GREEN, shape))
+        )
+        limits = [
+            "--hole-mm",
+            HOLE_MIN,
+            "--bridge-mm",
+            BRIDGE_MIN,
+            "--edge-mm",
+            EDGE_MIN,
+        ]
         check = subprocess.run(
             [sys.executable, CHECKER, piece, "--size-mm", str(W), str(H), "--mat", "12x12",
              "--usable-mm", "190", "270", *map(str, limits)],
@@ -195,7 +221,11 @@ def main() -> int:
     total = 3 * W + 2 * gap + 2 * pad
     panels = []
     for i, (label, layers) in enumerate(
-        (("1 white", [white]), ("2 green", [green]), ("glued: green on white", [white, green])),
+        (
+            ("1 white", [white]),
+            ("2 green", [green]),
+            ("glued: green on white", [white, green]),
+        ),
     ):
         dx = pad + i * (W + gap)
         group = "".join(

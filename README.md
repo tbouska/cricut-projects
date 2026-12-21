@@ -122,3 +122,5 @@ The numbers were cut off their tags.
 Copyright © 2026 Tomáš Bouška. The files are under [CC BY-NC 4.0](LICENSE).
 You can use, change and share them if you name the author and link to this repository.
 Do not sell the files or the things that you make from them.
+
+The letters of deda-tag come from the font Nunito ExtraBold. Nunito is under the SIL Open Font License 1.1 (`christmas/deda-tag/OFL.txt`).
