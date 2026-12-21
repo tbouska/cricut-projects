@@ -34,20 +34,20 @@ HOLE_D = 5.0
 HOLE_Y = 8.0
 TIP_R = HOLE_Y  # rounded tip around the hole: 5.5 mm of card between hole and edge
 
-# Name cut-out (mm): Nunito ExtraBold (SIL OFL, see OFL.txt), the letters of NAME only.
+# Name cut-out (mm): Nunito weight 650 (SIL OFL, see OFL.txt), the letters of NAME only.
 NAME = "Děda"
-FONT = OUT / "Nunito-ExtraBold-Deda.ttf"
-CAP = 18.0  # height of the capital D
-BRIDGE = 2.2  # width of the card that holds the inside of a letter (green, glued to white)
-SLIT = {"D": "down", "ě": "right", "d": "left", "a": "left"}  # side of the stencil slit
+FONT = OUT / "Nunito-Deda.ttf"
+TRACK = 1.0  # extra blank between two letters
 MARK_CLEAR = 2.2  # card between the caron and the e
-LETTER_GAP = 5.0# blank between two stacked letters
-NAME_TOP = 27.0
+BRIDGE = 2.6  # width of the card that holds the inside of a letter (green, glued to white)
+SLIT = {"D": "down", "ě": "right", "d": "down", "a": "down"}  # side of the stencil slit
+SKIRT_MID = 98.0  # the name is centred at this height: the middle of the bottom tier
+CAPS = [x / 4 for x in range(64, 28, -1)]  # tried from the biggest cap height down
 ROUND = 0.8  # corner radius on every outline
 FLATTEN = 0.02  # worst-case curve flattening error of a glyph, mm
 
 # Limits (mm), design choices for ~200 gsm cardstock
-HOLE_MIN = 2.5  # narrowest cut-out: the caron arms
+HOLE_MIN = 1.6  # narrowest cut-out (cardstock starting value): the caron arms
 BRIDGE_MIN = 1.8
 EDGE_MIN = 3.0  # cut-out to outline
 
@@ -71,7 +71,9 @@ class FlatPen(BasePen):
             t = i / 16
             k = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3)
             self.ring.append(
-                tuple(sum(w * p[j] for w, p in zip(k, (p0, p1, p2, p3))) for j in (0, 1)),
+                tuple(
+                    sum(w * p[j] for w, p in zip(k, (p0, p1, p2, p3))) for j in (0, 1)
+                ),
             )
 
     def _closePath(self):
@@ -83,7 +85,9 @@ def glyph(font, char):
     glyph_set = font.getGlyphSet()
     pen = FlatPen(glyph_set)
     glyph_set[font.getBestCmap()[ord(char)]].draw(pen)
-    polys = [Polygon(ring).buffer(0) for ring in pen.rings]  # buffer(0): repair overlaps
+    polys = [
+        Polygon(ring).buffer(0) for ring in pen.rings
+    ]  # buffer(0): repair overlaps
     # Nonzero winding: contours that turn like the biggest one add ink, the others are counters.
     turn = [Polygon(ring).exterior.is_ccw for ring in pen.rings]
     main = turn[max(range(len(polys)), key=lambda i: polys[i].area)]
@@ -92,7 +96,7 @@ def glyph(font, char):
 
 
 def bridged(shape, side):
-    """Open every counter to the outside with a slit through the stroke on one side."""
+    """Open every counter to the outside with a square slit through the stroke on one side."""
     x0, _, x1, y1 = shape.bounds
     b = BRIDGE / 2
     slits = []
@@ -109,39 +113,67 @@ def bridged(shape, side):
     return shape.difference(unary_union(slits)) if slits else shape
 
 
-def name_shape():
-    """Letters stacked top to bottom, each centred on the tag axis."""
-    font = TTFont(FONT)
-    k = CAP / glyph(font, NAME[0]).bounds[3]  # mm per font unit, from the capital
-    parts, y = [], NAME_TOP
+def name_line(font, cap):
+    """The name on one line, baseline at y = 0 (y down), centred on the tag axis."""
+    k = cap / glyph(font, NAME[0]).bounds[3]  # mm per font unit, from the capital
+    names, parts, x = font.getBestCmap(), [], 0.0
     for char in NAME:
-        shape = scale(glyph(font, char), k, -k, origin=(0, 0))  # y down
-        shape = bridged(shape, SLIT[char])
+        shape = bridged(scale(glyph(font, char), k, -k, origin=(0, 0)), SLIT[char])
         marks = sorted(getattr(shape, "geoms", [shape]), key=lambda g: g.centroid.y)
         if len(marks) > 1:  # the caron: lift it clear of the letter so the card between holds
             body = unary_union(marks[1:])
             lift = max(0.0, MARK_CLEAR - marks[0].distance(body))
             shape = unary_union([translate(marks[0], 0, -lift), body])
-        x0, y0, x1, y1 = shape.bounds
-        parts.append(translate(shape, CX - (x0 + x1) / 2, y - y0))
-        y += (y1 - y0) + LETTER_GAP
-    return unary_union(parts).simplify(FLATTEN / 4)
+        parts.append(translate(shape, x, 0))
+        x += font["hmtx"][names[ord(char)]][0] * k + TRACK
+    line = unary_union(parts)
+    x0, _, x1, _ = line.bounds
+    return translate(line, CX - (x0 + x1) / 2, 0).simplify(FLATTEN / 4)
+
+
+def name_shape(outline, hole_shape):
+    """The biggest name that keeps EDGE_MIN of card all round, at its best height."""
+    font = TTFont(FONT)
+    for cap in CAPS:
+        line = name_line(font, cap)
+        top, bottom = line.bounds[1], line.bounds[3]
+        best = None
+        for y in range(round(-top) + 30, round(H - bottom) - 10):
+            moved = translate(line, 0, y)
+            if not outline.contains(moved):
+                continue
+            clear = min(outline.boundary.distance(moved), moved.distance(hole_shape))
+            middle = abs(moved.centroid.y - SKIRT_MID)  # the name sits mid-skirt
+            if clear >= EDGE_MIN and (best is None or middle < best[2]):
+                best = (clear, moved, middle)
+        if best:
+            print(f"name: cap height {cap:g} mm, {best[0]:.2f} mm from the edge")
+            return best[1]
+    raise SystemExit("the name does not fit on the tree")
 
 
 # --- The tree --------------------------------------------------------------------------
 def tree():
     tip = Point(CX, HOLE_Y).buffer(TIP_R, quad_segs=32)
-    tiers = [
-        unary_union([tip, Point(CX - 20, 50), Point(CX + 20, 50)]).convex_hull,
-        Polygon([(CX, 18), (CX - 27, 88), (CX + 27, 88)]),
-        Polygon([(CX, 45), (CX - 30, 118), (CX + 30, 118)]),
+    def tier(top, hw_top, base, hw_base):
+        return Polygon(
+            [(CX - hw_top, top), (CX + hw_top, top), (CX + hw_base, base), (CX - hw_base, base)],
+        )
+
+    tiers = [  # the wide bottom tier is a skirt that carries the name
+        unary_union([tip, Point(CX - 16, 46), Point(CX + 16, 46)]).convex_hull,
+        tier(40, 9, 84, 21),
+        tier(78, 27, 118, 30),
         box(CX - 6.5, 112, CX + 6.5, H),  # trunk
     ]
     shape = unary_union(tiers)
     shape = shape.buffer(ROUND).buffer(-2 * ROUND).buffer(ROUND)
     x0, y0, x1, y1 = shape.bounds  # rounding trims the corners: stretch back to W x H
     return scale(
-        translate(shape, -x0, -y0), W / (x1 - x0), H / (y1 - y0), origin=(0, 0)
+        translate(shape, -x0, -y0),
+        W / (x1 - x0),
+        H / (y1 - y0),
+        origin=(0, 0),
     )
 
 
@@ -162,7 +194,7 @@ def cut_d(shape):
 def svg(width, height, *body):
     head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.3f}mm" height="{height:.3f}mm"'
     return "\n".join(
-        [f'{head} viewBox="0 0 {width:.3f} {height:.3f}">', *body, "</svg>", ""]
+        [f'{head} viewBox="0 0 {width:.3f} {height:.3f}">', *body, "</svg>", ""],
     )
 
 
@@ -175,14 +207,15 @@ def main() -> int:
     assert abs(outline.bounds[2] - W) < 0.05 and abs(outline.bounds[3] - H) < 0.05, (
         f"tree is {outline.bounds[2]:.2f} x {outline.bounds[3]:.2f} mm"
     )
-    cut_hole, letters = hole(), name_shape()
+    cut_hole = hole()
+    letters = name_shape(outline, cut_hole)
     white = outline.difference(cut_hole)
     green = white.difference(letters)
     margin = outline.boundary.distance(letters)
     assert margin >= EDGE_MIN, f"name is {margin:.2f} mm from the edge"
     assert letters.distance(cut_hole) >= EDGE_MIN, "name touches the hole"
     print(
-        f"name is {margin:.2f} mm from the edge, {letters.bounds[3] - letters.bounds[1]:.1f} mm tall"
+        f"name is {margin:.2f} mm from the edge, {letters.bounds[3] - letters.bounds[1]:.1f} mm tall",
     )
 
     pieces = OUT / "pieces"
@@ -191,7 +224,7 @@ def main() -> int:
     for name, shape in (("white", white), ("green", green)):
         piece = pieces / f"{name}.svg"
         piece.write_text(
-            svg(W, H, path("cut", WHITE if name == "white" else GREEN, shape))
+            svg(W, H, path("cut", WHITE if name == "white" else GREEN, shape)),
         )
         limits = [
             "--hole-mm",
