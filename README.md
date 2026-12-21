@@ -11,10 +11,13 @@ To get a file, click its name in the table. Then click the download button.
 
 <img src="christmas/secret-santa-numbers/preview.svg" alt="Numbers 1 to 20 on Christmas tags" width="330"> <img src="christmas/advent-tree/advent-tree.svg" alt="Advent tree with ornaments 1 to 24" width="330">
 
+<img src="christmas/deda-tag/preview.svg" alt="Two-layer tree tag with the name Děda" width="500">
+
 | Project | File to upload | Size in Design Space | Pen layers | Cut layer |
 |---|---|---|---|---|
 | **secret-santa-numbers**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/secret-santa-numbers/sheet.svg) | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
 | **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
+| **deda-tag**: tree tag with the name Děda cut out, two layers (white, green) that you glue | [sheet.svg](christmas/deda-tag/sheet.svg) | W 6 cm, H 13 cm | none | 2: white tree, green tree with the name |
 | **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | W 11 cm, H 3.4 cm | 2: black, green | the tag |
 
 Design Space has no project file that you can download or share.
@@ -25,6 +28,11 @@ Then delete your saved project and the old upload, and make the project again.
 All pen lines are for a 0.4 mm pen.
 The secret-santa-numbers sheet has two 1.5 mm pen ticks on the waste, at opposite corners. They are intended.
 A `generate.py` file is the author's tool. You do not need it.
+
+The deda-tag has no pen, so the steps below for pen layers and Attach do not apply to it.
+Upload `sheet.svg`. The white layer and the green layer lie on the same place on the Canvas. Do not move them.
+Click Make. Design Space shows one mat for each colour. Cut the white mat from white cardstock and the green mat from green cardstock.
+Glue the green tree on the white tree. The edges and the hanging hole match.
 
 ## Draw and cut in one load
 
