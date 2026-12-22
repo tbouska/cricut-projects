@@ -28,6 +28,7 @@ FONT = OUT / "ReliefSingleLine.svg"  # Relief SingleLine, SIL OFL, see OFL.txt
 W, H = 205.0, 95.0
 NOTCH = 6.0  # radius of the concave corners
 PEN_TIP = 0.4
+TITLE_HALF = 0.45  # half the distance between the two pen lines of the title
 INK_CLEAR = 3.0  # ink edge to cut edge
 TICK = 1.5  # pen ticks on the waste: they give each pen layer the size of the card
 
@@ -88,7 +89,10 @@ def flake(x, y, r):
         lines.append([(x, y), (x + r * sin(a), y - r * cos(a))])
         mid = (x + 0.6 * r * sin(a), y - 0.6 * r * cos(a))
         for turn_by in (-0.8, 0.8):
-            tip = (mid[0] + 0.3 * r * sin(a + turn_by), mid[1] - 0.3 * r * cos(a + turn_by))
+            tip = (
+                mid[0] + 0.3 * r * sin(a + turn_by),
+                mid[1] - 0.3 * r * cos(a + turn_by),
+            )
             lines.append([mid, tip])
     return lines
 
@@ -105,7 +109,14 @@ def tree(x, y, w, h):
         (x + 0.08 * w, y + h),
         (x + 0.08 * w, y + 0.88 * h),
     ]
-    baubles = [(-0.04, 0.22), (0.1, 0.47), (-0.17, 0.51), (-0.02, 0.73), (0.23, 0.79), (-0.26, 0.8)]
+    baubles = [
+        (-0.04, 0.22),
+        (0.1, 0.47),
+        (-0.17, 0.51),
+        (-0.02, 0.73),
+        (0.23, 0.79),
+        (-0.26, 0.8),
+    ]
     red = [circle(x + px * w, y + py * h, 0.035 * w) for px, py in baubles]
     return [outline, trunk], red, [star(x, y - 4.5, 4.0)]
 
@@ -120,6 +131,17 @@ def bow(x, y):
     return out + [circle(x, y, 1.2)]
 
 
+def title():
+    """The title as a double line: both edges of a band around the single-line letters."""
+    letters = text("DÁRKOVÝ POUKAZ", 9.5, W / 2, 24.5, track=0.7)
+    band = unary_union([LineString(line) for line in letters]).buffer(TITLE_HALF)
+    return [
+        list(ring.coords)
+        for part in getattr(band, "geoms", [band])
+        for ring in (part.exterior, *part.interiors)
+    ]
+
+
 def art():
     """Pen colour -> list of polylines, card coordinates in mm, y down."""
     layers = {name: [] for name in PENS}
@@ -130,19 +152,14 @@ def art():
         ring = card().buffer(-inset, quad_segs=32)
         layers[name].append(list(ring.exterior.coords))
 
-    layers["red"] += text("DÁRKOVÝ POUKAZ", 9.5, cx, 24, track=0.8)
-    layers["green"] += text("na nové šaty", 7.0, cx, 36)
-    layers["gold"] += text("BIANKO ŠEK", 3.6, cx, 45, track=1.2)
+    layers["red"] += title()
+    layers["green"] += text("na oblečení", 8.0, cx, 39)
+    layers["gold"] += text("BIANKO ŠEK", 3.6, cx, 50, track=1.2)
     for x in (cx - 26, cx + 26):
-        layers["gold"].append(star(x, 43.2, 2.2))
-
-    # Lines that the owner of the voucher fills in
-    for label, y in (("Obchod:", 57), ("Částka:", 68), ("Datum:", 79)):
-        lines = text(label, 3.8, 0, y)
-        dx = 52 - min(px for line in lines for px, _ in line)
-        layers["black"] += [[(px + dx, py) for px, py in line] for line in lines]
-        layers["black"].append([(76, y + 0.8), (153, y + 0.8)])
-    layers["black"] += text("Veselé Vánoce!", 3.6, cx, 86.5)
+        layers["gold"].append(star(x, 48.2, 2.2))
+    layers["black"] += text("Platí v jakémkoli obchodě", 4.2, cx, 63)
+    layers["black"] += text("na jakoukoli částku", 4.2, cx, 71)
+    layers["green"] += text("Veselé Vánoce!", 4.6, cx, 84)
 
     for x in (27.0, W - 27.0):
         green, red, gold = tree(x, 30, 30, 50)
@@ -150,13 +167,22 @@ def art():
         layers["red"] += red
         layers["gold"] += gold
         layers["red"] += bow(x, 14)
-    for x, y, r in ((47, 33, 3), (158, 33, 3), (45, 86, 2.4), (160, 86, 2.4), (13, 45, 2.2), (192, 45, 2.2)):
+    for x, y, r in (
+        (47, 33, 3),
+        (158, 33, 3),
+        (45, 86, 2.4),
+        (160, 86, 2.4),
+        (13, 45, 2.2),
+        (192, 45, 2.2),
+    ):
         layers["gold"] += flake(x, y, r)
     return layers
 
 
 def card():
-    corners = unary_union([Point(x, y).buffer(NOTCH, quad_segs=32) for x in (0, W) for y in (0, H)])
+    corners = unary_union(
+        [Point(x, y).buffer(NOTCH, quad_segs=32) for x in (0, W) for y in (0, H)]
+    )
     return orient(Polygon(box(0, 0, W, H).difference(corners).exterior))
 
 
@@ -167,7 +193,8 @@ def turn(x, y):
 
 def d_open(lines, move=lambda x, y: (x, y)):
     return " ".join(
-        "M" + " L".join("{:.3f} {:.3f}".format(*move(x, y)) for x, y in line) for line in lines
+        "M" + " L".join("{:.3f} {:.3f}".format(*move(x, y)) for x, y in line)
+        for line in lines
     )
 
 
@@ -217,15 +244,16 @@ def main() -> int:
 
     # The titles must not run into the decorations or into other ink
     all_lines = [LineString(line) for lines in layers.values() for line in lines]
-    for title in (("DÁRKOVÝ POUKAZ", 9.5, W / 2, 24, 0.8), ("na nové šaty", 7.0, W / 2, 36)):
-        ink = unary_union([LineString(line) for line in text(*title)])
-        near = min(ink.distance(o) for o in all_lines if not ink.buffer(0.001).covers(o))
-        assert near >= 1.0, f"{title[0]}: {near:.2f} mm from other ink"
+    ink = unary_union([LineString(line) for line in title()])
+    near = min(ink.distance(o) for o in all_lines if not ink.buffer(0.001).covers(o))
+    assert near >= 1.0, f"title: {near:.2f} mm from other ink"
 
     pieces = OUT / "pieces"
     pieces.mkdir(exist_ok=True)
     piece = pieces / "card.svg"
-    piece.write_text(svg(W, H, cut(d_cut()), *[pen(n, d_open(ls)) for n, ls in layers.items()]))
+    piece.write_text(
+        svg(W, H, cut(d_cut()), *[pen(n, d_open(ls)) for n, ls in layers.items()])
+    )
     check = subprocess.run(
         [sys.executable, CHECKER, piece, "--size-mm", str(W), str(H), "--mat", "12x12",
          "--usable-mm", "278", "190", "--ink-mm", str(INK_CLEAR)],

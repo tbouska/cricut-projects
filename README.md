@@ -13,14 +13,14 @@ To get a file, click its name in the table. Then click the download button.
 
 <img src="christmas/deda-tag/preview.svg" alt="Two-layer tree tag with the name Děda" width="500">
 
-<img src="christmas/dress-voucher/preview.svg" alt="Czech Christmas gift voucher for a new dress" width="500">
+<img src="christmas/dress-voucher/preview.svg" alt="Czech Christmas gift voucher for clothing" width="500">
 
 | Project | File to upload | Size in Design Space | Pen layers | Cut layer |
 |---|---|---|---|---|
 | **secret-santa-numbers**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/secret-santa-numbers/sheet.svg) | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
 | **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
 | **deda-tag**: tree tag with the name Děda cut out, two layers (white, green) that you glue | [sheet.svg](christmas/deda-tag/sheet.svg) | W 6 cm, H 13 cm | none | 2: white tree, green tree with the name |
-| **dress-voucher**: Czech gift voucher for a new dress, blank shop and amount, for a 21 x 10 cm envelope, one A4 sheet | [sheet.svg](christmas/dress-voucher/sheet.svg) | W 9.5 cm, H 20.5 cm (the card lies on its side) | 4: black, green, red, gold | the card |
+| **dress-voucher**: Czech gift voucher for clothing, valid in any shop for any amount, for a 21 x 10 cm envelope, one A4 sheet | [sheet.svg](christmas/dress-voucher/sheet.svg) | W 9.5 cm, H 20.5 cm (the card lies on its side) | 4: black, green, red, gold | the card |
 | **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | W 11 cm, H 3.4 cm | 2: black, green | the tag |
 
 Design Space has no project file that you can download or share.
