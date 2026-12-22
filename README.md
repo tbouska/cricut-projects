@@ -31,6 +31,14 @@ Then delete your saved project and the old upload, and make the project again.
 All pen lines are for a 0.4 mm pen.
 The secret-santa-numbers sheet has two 1.5 mm pen ticks on the waste, at opposite corners. They are intended.
 The dress-voucher has small pen ticks in two cut-off corners. They are intended.
+Design Space can show all its lines in black after the upload. At step 8, click one line layer to see which lines it holds. Then give it its pen:
+
+- Green: the trees, "na oblečení" and "Veselé Vánoce!".
+- Red: the title, the inner frame, the bows and the baubles.
+- Gold: the outer frame, the stars, the snowflakes and "BIANKO ŠEK".
+- Black: the two lines that start with "Platí" and "na jakoukoli".
+
+The black lines on upload come from the author's Design Space screen on 2026-12-22.
 A `generate.py` file is the author's tool. You do not need it.
 
 The deda-tag has no pen, so the steps below for pen layers and Attach do not apply to it.
