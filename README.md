@@ -19,11 +19,11 @@ To get a file, click its name in the table. Then click the download button.
 
 | Project | File to upload | Size in Design Space | Pen layers | Cut layer |
 |---|---|---|---|---|
-| **secret-santa-numbers**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/secret-santa-numbers/sheet.svg) | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
-| **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
-| **deda-tag**: tree tag with the name Děda cut out, two layers (white, green) that you glue | [sheet.svg](christmas/deda-tag/sheet.svg) | W 6 cm, H 13 cm | none | 2: white tree, green tree with the name |
-| **dress-voucher**: Czech gift voucher for clothing with a lace edge and cut-out trees, stars and snowflakes, valid in any shop for any amount, for a 21 x 10 cm envelope, one A4 sheet | [sheet.svg](christmas/dress-voucher/sheet.svg) | W 9.5 cm, H 20.5 cm (the card lies on its side) | 3: black, dark green, red | the card with its holes |
-| **spa-voucher**: Czech gift card for a spa weekend, holds a 16.5 x 7.5 cm banknote by its corners, for a 22 x 11 cm envelope, one A4 sheet, light blue cardstock | [sheet.svg](christmas/spa-voucher/sheet.svg) | W 10.5 cm, H 21.5 cm (the card lies on its side) | 3: blue, purple, green | the card |
+| **[secret-santa-numbers](christmas/secret-santa-numbers/README.md)**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/secret-santa-numbers/sheet.svg) | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
+| **[advent-tree](christmas/advent-tree/README.md)**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
+| **[deda-tag](christmas/deda-tag/README.md)**: tree tag with the name Děda cut out, two layers (white, green) that you glue | [sheet.svg](christmas/deda-tag/sheet.svg) | W 6 cm, H 13 cm | none | 2: white tree, green tree with the name |
+| **[dress-voucher](christmas/dress-voucher/README.md)**: Czech gift voucher for clothing with a lace edge and cut-out trees, stars and snowflakes, valid in any shop for any amount, for a 21 x 10 cm envelope, one A4 sheet | [sheet.svg](christmas/dress-voucher/sheet.svg) | W 9.5 cm, H 20.5 cm (the card lies on its side) | 3: black, dark green, red | the card with its holes |
+| **[spa-voucher](christmas/spa-voucher/README.md)**: Czech gift card for a spa weekend, holds a 16.5 x 7.5 cm banknote by its corners, for a 22 x 11 cm envelope, one A4 sheet, light blue cardstock | [sheet.svg](christmas/spa-voucher/sheet.svg) | W 10.5 cm, H 21.5 cm (the card lies on its side) | 3: blue, purple, green | the card |
 | **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | W 11 cm, H 3.4 cm | 2: black, green | the tag |
 
 Design Space has no project file that you can download or share.
@@ -31,35 +31,12 @@ Your saved project is a copy that you make from the SVG file.
 If a file here changes after you made your project, your project is old.
 Then delete your saved project and the old upload, and make the project again.
 
+Each project folder has a `README.md` with the layers: which pen draws each one, and which material to cut.
+Click the project name in the table to open it.
+
 All pen lines are for a 0.4 mm pen.
-The secret-santa-numbers sheet has two 1.5 mm pen ticks on the waste, at opposite corners. They are intended.
-The dress-voucher has small pen ticks in two cut-off corners. They are intended.
-Design Space can show all its lines in black after the upload. At step 8, click one line layer to see which lines it holds. Then give it its pen:
-
-- Dark green: the outer frame, "na oblečení" and "Veselé Vánoce!".
-- Red: the title, the inner frame, the rings on the baubles and the two small stars.
-- Black: "BIANKO ŠEK" and the two lines that start with "Platí" and "na jakoukoli".
-
-The dress-voucher has many small holes. After the cut, leave the card on the mat and lift the waste pieces out first. Then peel the mat away from the card.
-
-The dress-voucher pens are for light green cardstock. The preview shows that colour.
-
-The spa-voucher pens are for light blue cardstock:
-
-- Blue: the two large titles, "zavři oči, zpomal a dýchej", the water, the steam, the stones and the circles.
-- Purple: the lotus flowers and "sauna ~ vířivka ~ masáž ~ klid".
-- Green: the leaves and the bamboo.
-
-The spa-voucher has small pen ticks in two cut-off corners. They are intended.
-To put in the banknote, push each corner into one curved slot. The drawing under the banknote shows when you take it out.
-
-The black lines on upload come from the author's Design Space screen on 2026-12-22.
+Design Space can show all its lines in black after the upload. Click one line layer to see which lines it holds.
 A `generate.py` file is the author's tool. You do not need it.
-
-The deda-tag has no pen, so the steps below for pen layers and Attach do not apply to it.
-Upload `sheet.svg`. The white layer and the green layer lie on the same place on the Canvas. Do not move them.
-Click Make. Design Space shows one mat for each colour. Cut the white mat from white cardstock and the green mat from green cardstock.
-Glue the green tree on the white tree. The edges and the hanging hole match.
 
 ## Draw and cut in one load
 
@@ -87,7 +64,7 @@ You need:
 6. If the table shows more than one pen layer, hold Shift and click each of the other line layers.
 7. Open the Operation list above the Canvas. Select Pen.
    Expected result: each line layer shows Pen. The filled layer shows Basic Cut.
-8. Click one pen layer. Click the colour square next to Operation. Select the pen that you will use.
+8. Click one pen layer. Click the colour square next to Operation. Select the pen from the project's `README.md`.
    Do this step for each pen layer. Design Space asks for each different pen.
    To use fewer pens, give more layers the same pen.
 9. Press Cmd+A (Ctrl+A on Windows). Click Attach in the Layers panel.
@@ -138,6 +115,7 @@ Not confirmed:
 
 - Step 15. The position where Design Space puts the design on the mat picture is not documented. Do the check.
 - Step 22 on the author's machine. No job with more than one pen colour is in its log.
+- That Design Space can show all lines in black comes from the author's screen on 2026-12-22.
 - The Cricut help pages were read through a search summary, not directly.
 - The steps at the machine are for the Maker 5 only.
 
