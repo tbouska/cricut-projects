@@ -11,8 +11,8 @@ Czech money card: a contribution to a lavender spa weekend in Karlovy Vary. It h
 
 | Layer | Operation | Pen | What the layer draws or cuts |
 |---|---|---|---|
-| pen-blue | Pen | blue | the bottom line, the glasses and the water |
-| pen-purple | Pen | purple | the title, the lavender flowers and the bow |
+| pen-blue | Pen | blue | "malý příspěvek", "ať si to užiješ naplno", the bottom line, the glasses and the water |
+| pen-purple | Pen | purple | the title, "na velkou pohodu", the lavender flowers and the bows |
 | pen-green | Pen | green | the lavender stems and leaves |
 | cut | Basic Cut | none | the card with its curved corner slots, lavender and bubbles |
 
@@ -66,4 +66,4 @@ To stop a job at any time, click Cancel in Design Space. Wait until the machine 
     If the pen stays in the Pen Holder, it draws along the cut lines.
 22. Press Go/Pause. The machine cuts.
 23. When Design Space shows that the cut is complete, press Unload.
-24. Push each corner of the banknote into one curved slot.
+24. Put the banknote behind the card. Push each corner through one curved slot to the front.

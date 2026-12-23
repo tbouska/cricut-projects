@@ -6,7 +6,7 @@
 
 Run: uv run --script generate.py
 The card has a wave outline, four curved slots for the corners of a 165 x 75 mm banknote,
-lavender and bubbles cut through, and three pen layers. All pen lines stay outside the banknote. Writes the Design Space sheet, a preview, the
+lavender and bubbles cut through, and three pen layers. The banknote lies behind the card, so the pen lines avoid only its corner tips. Writes the Design Space sheet, a preview, the
 analysis files in pieces/, then measures them with the design-cricut checker.
 """
 
@@ -250,6 +250,15 @@ def holes():
     return slots() + lavender_holes() + round_holes
 
 
+def note_tips():
+    """The corners of the banknote that show on the front of the card."""
+    return [
+        Polygon([(x, y), (x + sx * SLOT_AT, y), (x, y + sy * SLOT_AT)])
+        for x, sx in ((NOTE_X, 1), (NOTE_X + NOTE_W, -1))
+        for y, sy in ((NOTE_Y, 1), (NOTE_Y + NOTE_H, -1))
+    ]
+
+
 def card():
     shape = outline()
     for hole in holes():
@@ -274,11 +283,11 @@ def art():
             purple.append(petal(x, y, side * 75, 0.3, 5.5, 2.6))
             purple.append(bezier((x, y), (x + side, y + 2), (x + side * 2, y + 3), (x + side * 2.5, y + 5.5)))
 
-    # The banknote hides the middle, so all ink stays around it
+    # The banknote lies behind the card: only its corner tips come to the front
     purple += double(text("Levandulové pohlazení", 6.2, cx, 14.8, track=0.5))
     for side in (-1, 1):
         lavender(cx + side * 59, 13.0, side * 90, 14, 3.6)
-    blue += text("příspěvek na víkend v Karlových Varech", 3.3, cx, 100.0, track=0.4)
+    blue += text("víkend v Karlových Varech", 3.3, cx, 100.0, track=0.4)
 
     # Left side: stem, leaves and a bow for the cut lavender, water below
     green.append([(STEM_X, 40.8), (STEM_X, 80.0)])
@@ -295,6 +304,18 @@ def art():
         blue.append([(x0, y0), (x1, y1)])
     lavender(193.5, 96.5, 68, 17, 3.8)
 
+    # Message and two lavender bunches in the middle
+    blue += text("malý příspěvek", 5.0, cx, 40, track=0.6)
+    purple += double(text("na velkou pohodu", 6.5, cx, 55.5, track=0.5))
+    lavender(cx - 3, 66.0, 90, 18, 4.2)
+    lavender(cx + 3, 66.0, -90, 18, 4.2)
+    blue += text("ať si to užiješ naplno", 4.2, cx, 80, track=0.4)
+    for x in (44.0, W - 44.0):
+        for angle, length in ((-20, 30), (0, 35), (20, 30)):
+            lavender(x, 76.0, angle, length, 4.6)
+        for side in (-1, 1):
+            green.append([(x, 76.0), (x + side * 2.5, 82.0)])
+        bow(x, 76.0)
     return layers
 
 
@@ -363,9 +384,9 @@ def main() -> int:
     shape, layers = card(), art()
     assert unary_union(slots()).distance(LineString(outline().exterior.coords)) >= 2.2
 
-    note = box(NOTE_X, NOTE_Y, NOTE_X + NOTE_W, NOTE_Y + NOTE_H)
-    hidden = [line for lines in layers.values() for line in lines if LineString(line).intersects(note)]
-    assert not hidden, f"the banknote hides {len(hidden)} pen lines"
+    tips = unary_union(note_tips()).buffer(1.0)
+    hidden = [line for lines in layers.values() for line in lines if LineString(line).intersects(tips)]
+    assert not hidden, f"the banknote corners hide {len(hidden)} pen lines"
 
     ticks = [[(0, TICK), (0, 0), (TICK, 0)], [(W - TICK, H), (W, H), (W, H - TICK)]]
     pens = [pen(name, d_open(lines + ticks, turn)) for name, lines in layers.items()]
