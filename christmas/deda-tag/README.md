@@ -16,9 +16,13 @@ Tree tag with the name Děda cut out. It has two layers that you glue.
 
 ## Steps
 
-1. Upload `sheet.svg`. See steps 1 to 4 of the [main procedure](../../README.md#in-design-space).
+1. Start a new project in Design Space. Make sure that the machine is Maker 5.
+   Click **Upload**, then **Upload Image**. Click **Browse** and select `sheet.svg`.
+   Click **Continue**, then click **Upload**. Make sure that W is 6 cm.
 2. Do not move the layers. They lie on the same place on the Canvas. Do not use Attach.
 3. Click **Make**. Design Space shows one mat for each colour.
-4. Cut the white mat from white cardstock.
-5. Cut the green mat from green cardstock.
-6. Glue the green tree on the white tree. The edges and the hanging hole match.
+4. Put the white cardstock on the mat. Put the blade in the Tool Clamp (2).
+5. Select your cardstock as the material. Put the mat under the two guides and against the rollers.
+6. Press the flashing Go/Pause button. When the cut is complete, press Unload.
+7. Do steps 4 to 6 again for the green mat with green cardstock.
+8. Glue the green tree on the white tree. The edges and the hanging hole match.

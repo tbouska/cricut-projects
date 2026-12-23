@@ -29,6 +29,8 @@ They do not run the generator, so keep generator details in this file, not in RE
 README.md holds the one procedure to draw and cut in one load. The author had a failed cut on 2026-12-11.
 Each project folder has a `README.md`: file, size, material, one table row for each layer
 (operation, pen or cardstock colour, what it draws or cuts) and numbered steps. No project is done without it.
+The author is a Maker 5 beginner: those steps are complete, from upload to Unload, with no step behind a link.
+When the README.md procedure changes, change the project steps too.
 When a layer changes, update that table and give the author the layer colours in the report.
 When a project is added or changed, update its row in the README table: file, size, pen layers, cut layer. Also add or update its picture above the table.
 When the procedure changes, say in "Where each step comes from" where each fact comes from.
