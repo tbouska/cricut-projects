@@ -6,7 +6,7 @@
 
 Run: uv run --script generate.py
 The card has a wave outline, four curved slots for the corners of a 165 x 75 mm banknote,
-a lotus and bubbles cut through, and three pen layers. The area under the banknote has its own
+lavender and bubbles cut through, and three pen layers. The area under the banknote has its own
 drawing, which shows when the note is taken out. Writes the Design Space sheet, a preview, the
 analysis files in pieces/, then measures them with the design-cricut checker.
 """
@@ -44,11 +44,10 @@ TICK = 1.5  # pen ticks on the waste: they give each pen layer the size of the c
 CARD = "#c5e3f6"  # light blue cardstock
 PENS = {"blue": "#14357a", "purple": "#6a2c91", "green": "#1b6e3c"}
 
-LOTUS_CUT = (13.5, 62.0)  # base of the cut lotus
+STEM_X, BUD = 13.5, 7.5  # cut lavender on the left: stem position and bud length
 BUBBLES = [  # x, y, radius of the round holes
     (11.0, 17.0, 3.6),
-    (18.0, 27.0, 2.0),
-    (10.0, 33.0, 1.3),
+    (18.0, 26.0, 2.0),
     (204.0, 18.0, 4.0),
     (196.5, 9.5, 2.0),
     (208.0, 30.0, 1.8),
@@ -170,11 +169,36 @@ def wave(x0, x1, y, amp, period):
     return [(x, y + amp * sin(2 * pi * (x - x0) / period)) for x in xs]
 
 
-def steam(x, y, h, sway):
-    """One S-shaped curl that rises from (x, y)."""
-    return bezier(
-        (x, y), (x + sway, y - h * 0.35), (x - sway, y - h * 0.65), (x, y - h)
-    )
+def sprig(x, y, angle, length, bud):
+    """Lavender from the stem end (x, y): returns (stem lines, bud lines). 0 degrees points up."""
+    a = radians(angle)
+
+    def at(r):
+        return x + r * sin(a), y - r * cos(a)
+
+    top = length - bud
+    buds = [petal(*at(top), angle, 0, bud, bud * 0.5)]
+    for i in range(1, 4):
+        base = at(top - i * bud * 0.7)
+        buds += [petal(*base, angle + turn_by, 0.4, bud, bud * 0.46) for turn_by in (-32, 32)]
+    lines = stack(buds)
+    stem = hide([[at(0), at(top)]], [Polygon(shape) for shape in buds])
+    return stem, lines
+
+
+def flute(x, y, tilt):
+    """Prosecco glass that stands at (x, y), 24 mm high."""
+    a = radians(tilt)
+
+    def move(line):
+        return [(x + u * cos(a) - v * sin(a), y + u * sin(a) + v * cos(a)) for u, v in line]
+
+    side = bezier((-3.0, -24), (-3.4, -16), (-2.6, -11.5), (0, -11))
+    bowl = side + [(-u, v) for u, v in side[::-1]]
+    wine = [(-2.9, -19), (2.9, -19)]
+    lines = [bowl, ellipse(0, -24, 3.0, 0.8), wine, [(0, -11), (0, -0.9)], ellipse(0, 0, 2.8, 0.9)]
+    lines += [ellipse(u, v, r, r) for u, v, r in ((-0.8, -16, 0.6), (0.9, -14, 0.5), (0.4, -17.5, 0.4))]
+    return [move(line) for line in lines]
 
 
 def outline():
@@ -214,17 +238,17 @@ def slots():
     return out
 
 
-def lotus_holes():
-    lx, ly = LOTUS_CUT
-    return [
-        Polygon(petal(lx, ly, angle, 4.8, r1, width))
-        for angle, r1, width in ((-50, 12.0, 4.4), (0, 19.0, 6.4), (50, 12.0, 4.4))
-    ]
+def lavender_holes():
+    """The cut buds of the lavender on the left."""
+    buds = [petal(STEM_X, 39.0, 0, 0, BUD, 3.6)]
+    for y in (46.0, 55.0, 64.0):
+        buds += [petal(STEM_X + side * 2.0, y, side * 35, 0, BUD, 3.6) for side in (-1, 1)]
+    return [Polygon(bud) for bud in buds]
 
 
 def holes():
     round_holes = [Point(x, y).buffer(r, quad_segs=24) for x, y, r in BUBBLES]
-    return slots() + lotus_holes() + round_holes
+    return slots() + lavender_holes() + round_holes
 
 
 def card():
@@ -241,72 +265,58 @@ def art():
     blue, purple, green = layers.values()
     cx = W / 2
 
-    # Always visible: title above the note, one line below it
-    blue += double(text("Víkend v lázních", 8.0, cx, 15.2, track=0.6))
+    def lavender(x, y, angle, length, bud):
+        stem, buds = sprig(x, y, angle, length, bud)
+        green.extend(stem)
+        purple.extend(buds)
+
+    def bow(x, y):
+        for side in (-1, 1):
+            purple.append(petal(x, y, side * 75, 0.3, 5.5, 2.6))
+            purple.append(bezier((x, y), (x + side, y + 2), (x + side * 2, y + 3), (x + side * 2.5, y + 5.5)))
+
+    # Always visible: title above the note, the hotel below it
+    purple += double(text("Levandulové pohlazení", 6.2, cx, 14.8, track=0.5))
     for side in (-1, 1):
-        x = cx + side * 66
-        purple += stack(
-            [petal(x, 14.5, a, 1.5, 8.0 - abs(a) / 30, 2.6) for a in (0, -35, 35, -70, 70)],
-        )
-        green += leaf(x - 3, 15.5, -95, 7, 3) + leaf(x + 3, 15.5, 95, 7, 3)
-    purple += text("sauna  ~  vířivka  ~  masáž  ~  klid", 3.4, cx, 100.0, track=0.5)
-    blue.append(wave(42, 54, 99, 0.9, 8))
-    blue.append(wave(W - 54, W - 42, 99, 0.9, 8))
+        lavender(cx + side * 59, 13.0, side * 90, 14, 3.6)
+    blue += text("Hotel Millenium ~ Karlovy Vary ~ 2 noci pro dvě", 2.9, cx, 100.0, track=0.3)
 
-    # Left side: an echo line around the cut lotus, leaves and water below
-    lx, ly = LOTUS_CUT
-    echo = unary_union([hole.buffer(2.0) for hole in lotus_holes()])
-    purple += [list(part.exterior.coords) for part in getattr(echo, "geoms", [echo])]
-    green += leaf(lx - 1, ly + 3, -112, 8.5, 4.5) + leaf(lx + 1, ly + 3, 112, 8.5, 4.5)
-    for i, (x0, x1) in enumerate(((5, 21), (6.5, 19.5), (9, 17))):
-        blue.append(wave(x0, x1, 72 + 4.5 * i, 1.0, 8))
-    for dx, h in ((-4, 8), (0, 11), (4, 8)):
-        blue.append(steam(lx + dx, 96, h, 2.6))
+    # Left side: stem, leaves and a bow for the cut lavender, water below
+    green.append([(STEM_X, 40.8), (STEM_X, 80.0)])
+    for side in (-1, 1):
+        green.extend(leaf(STEM_X + side * 0.3, 79.0, side * 28, 11, 3.2))
+    bow(STEM_X, 80.0)
+    for i, (x0, x1) in enumerate(((5.5, 21.5), (7.5, 19.5))):
+        blue.append(wave(x0, x1, 90 + 4.5 * i, 1.0, 8))
 
-    # Right side: stacked stones with a lotus, steam above, bamboo leaves below
-    sx = 202.5
-    for y, rx, ry in ((78.0, 7.6, 4.2), (70.5, 6.2, 3.4), (64.3, 4.6, 2.8)):
-        blue.append(ellipse(sx, y, rx, ry))
-        blue.append(
-            ellipse(sx - rx * 0.1, y - ry * 0.05, rx * 0.65, ry * 0.55, 195, 260)
-        )
-    purple += stack(
-        [petal(sx, 60.6, a, 0, 9.5 - abs(a) / 25, 3.0) for a in (0, -38, 38, -75, 75)],
+    # Right side: two glasses of prosecco that meet, lavender below
+    left, right = flute(195.8, 72.0, 8), flute(208.0, 72.0, -8)
+    blue.extend(left + right)
+    for x0, y0, x1, y1 in ((201.8, 44, 201.8, 39.5), (198.5, 45, 196, 41.5), (205, 45, 207.5, 41.5)):
+        blue.append([(x0, y0), (x1, y1)])
+    lavender(193.5, 96.5, 68, 17, 3.8)
+
+    # Under the note: the programme of the stay
+    purple += double(text("Co na vás čeká", 5.6, cx, 30, track=0.5))
+    programme = (
+        "snídaně a večeře s grilováním",
+        "víno a prosecco k večeři bez limitu",
+        "vířivka se sklenkou prosecca",
+        "levandulový balzámový zábal",
+        "aromatická masáž s levandulí",
+        "saunový svět nebo solná jeskyně",
+        "bazén v Mattoni Aréně",
+        "welcome drink a sladké překvapení",
     )
-    for dx, h in ((-5, 8), (0, 11), (5, 8)):
-        blue.append(steam(sx + dx, 49.5, h, 2.6))
-    for i, (x0, x1) in enumerate(((194.5, 209.5), (196.5, 208))):
-        blue.append(wave(x0, x1, 85 + 4 * i, 0.9, 7))
-    green.append(bezier((193, 99), (198, 96), (205, 95), (211, 92)))
-    green += (
-        leaf(199, 96.4, 35, 4.5, 2)
-        + leaf(204, 95, 130, 6, 2.4)
-        + leaf(208, 93.3, 30, 4.5, 2)
-    )
-
-    # Under the note: shows when the note is taken out
-    blue += double(text("Dopřej si pohodu", 7.0, cx, 37, track=0.5))
-    heart = ellipse(cx, 70, 4, 3)
-    petals = [
-        petal(cx, 70, angle, 5, r1, width)
-        for angle, r1, width in (
-            (0, 27, 10), (-28, 24, 8.5), (28, 24, 8.5),
-            (-56, 22, 7.5), (56, 22, 7.5), (-84, 19, 6), (84, 19, 6),
-        )
-    ]  # fmt: skip
-    pads = [leaf(cx - 13, 71, -100, 22, 8), leaf(cx + 13, 71, 100, 22, 8)]
-    pad_shapes = [Polygon(outer) for outer, _rib in pads]
-    flower = [Polygon(line) for line in [heart, *petals]]
-    purple += stack([heart, *petals])
-    green += hide([line for pad in pads for line in pad], flower)
-    water = [
-        wave(cx - half, cx + half, 74 + 3.6 * i, 1.0, 12) for i, half in enumerate((36, 27, 17))
-    ]
-    blue += hide(water, flower + pad_shapes)
-    blue += text("zavři oči, zpomal a dýchej", 4.2, cx, 90, track=0.4)
-    for x in (58.0, W - 58.0):
-        for y, r in ((53, 3.0), (60, 1.7), (47.5, 1.2)):
-            blue.append(ellipse(x, y, r, r))
+    for i, line in enumerate(programme):
+        blue += text(line, 3.3, cx, 39.5 + 6.1 * i, track=0.35)
+    purple += text("vůně levandule a sladké nicnedělání", 3.8, cx, 91, track=0.4)
+    for x in (44.0, W - 44.0):
+        for angle, length in ((-20, 30), (0, 35), (20, 30)):
+            lavender(x, 76.0, angle, length, 4.6)
+        for side in (-1, 1):
+            green.append([(x, 76.0), (x + side * 2.5, 82.0)])
+        bow(x, 76.0)
     return layers
 
 
@@ -396,7 +406,7 @@ def main() -> int:
     pens = [pen(name, d_open(lines)) for name, lines in layers.items()]
     piece.write_text(svg(W, H, cut(d_cut(shape)), *pens))
 
-    # Test piece: the top left corner with one slot and three bubbles
+    # Test piece: the top left corner with one slot, two bubbles and some lavender
     part = orient(shape.intersection(box(0, 0, 50, 45)))
     coupon = pieces / "coupon.svg"
     coupon.write_text(svg(50, 45, cut(d_cut(part))))
