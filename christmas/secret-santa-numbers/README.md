@@ -22,6 +22,10 @@ The pen layer also has two 1.5 mm ticks on the waste, at opposite corners. They 
 2. In the Layers panel, click the line layer.
 3. Set Operation to **Pen**.
 4. Click the colour square next to Operation. Select your pen.
-5. Press Cmd+A (Ctrl+A on Windows). Click **Attach** in the Layers panel.
-   Expected result: one Attach set holds all layers. Without it, Design Space spreads the layers over the mat.
-6. Do steps 10 to 25 of the [main procedure](../../README.md#in-design-space).
+5. Press Cmd+A (Ctrl+A on Windows). Click **Attach** at the bottom of the Layers panel.
+   Attach keeps the layers in their places, so the pen lines land on the cut card.
+   Expected result: the Layers panel shows one set with the name Attach. It holds all layers.
+6. Click **Make**. Do not touch the machine.
+   Expected result: one mat, with the pen lines on the cut shapes.
+7. If the layers are spread over the mat, go back to the Canvas. Do step 5 again.
+8. Do steps 12 to 25 of the [main procedure](../../README.md#in-design-space).

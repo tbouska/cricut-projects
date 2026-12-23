@@ -29,9 +29,13 @@ Advent tree with ornaments 1 to 24.
 4. Click one line layer. The Canvas highlights its lines.
 5. Click the colour square next to Operation. Select the pen from the table above.
 6. Do steps 4 and 5 for each other line layer.
-7. Press Cmd+A (Ctrl+A on Windows). Click **Attach** in the Layers panel.
-   Expected result: one Attach set holds all layers. Without it, Design Space spreads the layers over the mat.
-8. Do steps 10 to 25 of the [main procedure](../../README.md#in-design-space).
+7. Press Cmd+A (Ctrl+A on Windows). Click **Attach** at the bottom of the Layers panel.
+   Attach keeps the layers in their places, so the pen lines land on the cut card.
+   Expected result: the Layers panel shows one set with the name Attach. It holds all layers.
+8. Click **Make**. Do not touch the machine.
+   Expected result: one mat, with the pen lines on the cut shapes.
+9. If the layers are spread over the mat, go back to the Canvas. Do step 7 again.
+10. Do steps 12 to 25 of the [main procedure](../../README.md#in-design-space).
 
 ## Test tag (optional)
 
