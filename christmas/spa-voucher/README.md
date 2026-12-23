@@ -1,6 +1,6 @@
 # spa-voucher
 
-Czech gift card for a lavender spa stay at Hotel Millenium, Karlovy Vary. It holds a 16.5 x 7.5 cm banknote by its corners.
+Czech money card: a contribution to a lavender spa weekend in Karlovy Vary. It holds a 16.5 x 7.5 cm banknote by its corners.
 
 - File to upload: [sheet.svg](sheet.svg)
 - Size in Design Space: W 10.5 cm, H 21.5 cm (the card lies on its side)
@@ -11,8 +11,8 @@ Czech gift card for a lavender spa stay at Hotel Millenium, Karlovy Vary. It hol
 
 | Layer | Operation | Pen | What the layer draws or cuts |
 |---|---|---|---|
-| pen-blue | Pen | blue | the programme of the stay, the hotel line, the glasses and the water |
-| pen-purple | Pen | purple | the two large titles, the lavender flowers, the bows and "vůně levandule a sladké nicnedělání" |
+| pen-blue | Pen | blue | the bottom line, the glasses and the water |
+| pen-purple | Pen | purple | the title, the lavender flowers and the bow |
 | pen-green | Pen | green | the lavender stems and leaves |
 | cut | Basic Cut | none | the card with its curved corner slots, lavender and bubbles |
 

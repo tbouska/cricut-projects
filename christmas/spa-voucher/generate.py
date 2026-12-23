@@ -6,8 +6,7 @@
 
 Run: uv run --script generate.py
 The card has a wave outline, four curved slots for the corners of a 165 x 75 mm banknote,
-lavender and bubbles cut through, and three pen layers. The area under the banknote has its own
-drawing, which shows when the note is taken out. Writes the Design Space sheet, a preview, the
+lavender and bubbles cut through, and three pen layers. All pen lines stay outside the banknote. Writes the Design Space sheet, a preview, the
 analysis files in pieces/, then measures them with the design-cricut checker.
 """
 
@@ -275,11 +274,11 @@ def art():
             purple.append(petal(x, y, side * 75, 0.3, 5.5, 2.6))
             purple.append(bezier((x, y), (x + side, y + 2), (x + side * 2, y + 3), (x + side * 2.5, y + 5.5)))
 
-    # Always visible: title above the note, the hotel below it
+    # The banknote hides the middle, so all ink stays around it
     purple += double(text("Levandulové pohlazení", 6.2, cx, 14.8, track=0.5))
     for side in (-1, 1):
         lavender(cx + side * 59, 13.0, side * 90, 14, 3.6)
-    blue += text("Hotel Millenium ~ Karlovy Vary ~ 2 noci pro dvě", 2.9, cx, 100.0, track=0.3)
+    blue += text("příspěvek na víkend v Karlových Varech", 3.3, cx, 100.0, track=0.4)
 
     # Left side: stem, leaves and a bow for the cut lavender, water below
     green.append([(STEM_X, 40.8), (STEM_X, 80.0)])
@@ -296,27 +295,6 @@ def art():
         blue.append([(x0, y0), (x1, y1)])
     lavender(193.5, 96.5, 68, 17, 3.8)
 
-    # Under the note: the programme of the stay
-    purple += double(text("Co na vás čeká", 5.6, cx, 30, track=0.5))
-    programme = (
-        "snídaně a večeře s grilováním",
-        "víno a prosecco k večeři bez limitu",
-        "vířivka se sklenkou prosecca",
-        "levandulový balzámový zábal",
-        "aromatická masáž s levandulí",
-        "saunový svět nebo solná jeskyně",
-        "bazén v Mattoni Aréně",
-        "welcome drink a sladké překvapení",
-    )
-    for i, line in enumerate(programme):
-        blue += text(line, 3.3, cx, 39.5 + 6.1 * i, track=0.35)
-    purple += text("vůně levandule a sladké nicnedělání", 3.8, cx, 91, track=0.4)
-    for x in (44.0, W - 44.0):
-        for angle, length in ((-20, 30), (0, 35), (20, 30)):
-            lavender(x, 76.0, angle, length, 4.6)
-        for side in (-1, 1):
-            green.append([(x, 76.0), (x + side * 2.5, 82.0)])
-        bow(x, 76.0)
     return layers
 
 
@@ -384,6 +362,10 @@ def check(path, width, height):
 def main() -> int:
     shape, layers = card(), art()
     assert unary_union(slots()).distance(LineString(outline().exterior.coords)) >= 2.2
+
+    note = box(NOTE_X, NOTE_Y, NOTE_X + NOTE_W, NOTE_Y + NOTE_H)
+    hidden = [line for lines in layers.values() for line in lines if LineString(line).intersects(note)]
+    assert not hidden, f"the banknote hides {len(hidden)} pen lines"
 
     ticks = [[(0, TICK), (0, 0), (TICK, 0)], [(W - TICK, H), (W, H), (W, H - TICK)]]
     pens = [pen(name, d_open(lines + ticks, turn)) for name, lines in layers.items()]

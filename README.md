@@ -15,7 +15,7 @@ To get a file, click its name in the table. Then click the download button.
 
 <img src="christmas/dress-voucher/preview.svg" alt="Czech Christmas gift voucher for clothing" width="500">
 
-<img src="christmas/spa-voucher/preview.svg" alt="Czech gift card for a lavender spa stay that holds a banknote" width="500">
+<img src="christmas/spa-voucher/preview.svg" alt="Czech money card for a lavender spa weekend that holds a banknote" width="500">
 
 | Project | File to upload | Size in Design Space | Pen layers | Cut layer |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ To get a file, click its name in the table. Then click the download button.
 | **[advent-tree](christmas/advent-tree/README.md)**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
 | **[deda-tag](christmas/deda-tag/README.md)**: tree tag with the name Děda cut out, two layers (white, green) that you glue | [sheet.svg](christmas/deda-tag/sheet.svg) | W 6 cm, H 13 cm | none | 2: white tree, green tree with the name |
 | **[dress-voucher](christmas/dress-voucher/README.md)**: Czech gift voucher for clothing with a lace edge and cut-out trees, stars and snowflakes, valid in any shop for any amount, for a 21 x 10 cm envelope, one A4 sheet | [sheet.svg](christmas/dress-voucher/sheet.svg) | W 9.5 cm, H 20.5 cm (the card lies on its side) | 3: black, dark green, red | the card with its holes |
-| **[spa-voucher](christmas/spa-voucher/README.md)**: Czech gift card for a lavender spa stay at Hotel Millenium, holds a 16.5 x 7.5 cm banknote by its corners, for a 22 x 11 cm envelope, one A4 sheet, light blue cardstock | [sheet.svg](christmas/spa-voucher/sheet.svg) | W 10.5 cm, H 21.5 cm (the card lies on its side) | 3: blue, purple, green | the card |
+| **[spa-voucher](christmas/spa-voucher/README.md)**: Czech money card towards a lavender spa weekend, holds a 16.5 x 7.5 cm banknote by its corners, for a 22 x 11 cm envelope, one A4 sheet, light blue cardstock | [sheet.svg](christmas/spa-voucher/sheet.svg) | W 10.5 cm, H 21.5 cm (the card lies on its side) | 3: blue, purple, green | the card |
 | **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | W 11 cm, H 3.4 cm | 2: black, green | the tag |
 
 Design Space has no project file that you can download or share.
