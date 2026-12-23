@@ -15,12 +15,15 @@ To get a file, click its name in the table. Then click the download button.
 
 <img src="christmas/dress-voucher/preview.svg" alt="Czech Christmas gift voucher for clothing" width="500">
 
+<img src="christmas/spa-voucher/preview.svg" alt="Czech gift card for a spa weekend that holds a banknote" width="500">
+
 | Project | File to upload | Size in Design Space | Pen layers | Cut layer |
 |---|---|---|---|---|
 | **secret-santa-numbers**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/secret-santa-numbers/sheet.svg) | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
 | **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
 | **deda-tag**: tree tag with the name Děda cut out, two layers (white, green) that you glue | [sheet.svg](christmas/deda-tag/sheet.svg) | W 6 cm, H 13 cm | none | 2: white tree, green tree with the name |
 | **dress-voucher**: Czech gift voucher for clothing with a lace edge and cut-out trees, stars and snowflakes, valid in any shop for any amount, for a 21 x 10 cm envelope, one A4 sheet | [sheet.svg](christmas/dress-voucher/sheet.svg) | W 9.5 cm, H 20.5 cm (the card lies on its side) | 3: black, dark green, red | the card with its holes |
+| **spa-voucher**: Czech gift card for a spa weekend, holds a 16.5 x 7.5 cm banknote by its corners, for a 22 x 11 cm envelope, one A4 sheet, light blue cardstock | [sheet.svg](christmas/spa-voucher/sheet.svg) | W 10.5 cm, H 21.5 cm (the card lies on its side) | 3: blue, purple, green | the card |
 | **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | W 11 cm, H 3.4 cm | 2: black, green | the tag |
 
 Design Space has no project file that you can download or share.
@@ -40,6 +43,15 @@ Design Space can show all its lines in black after the upload. At step 8, click 
 The dress-voucher has many small holes. After the cut, leave the card on the mat and lift the waste pieces out first. Then peel the mat away from the card.
 
 The dress-voucher pens are for light green cardstock. The preview shows that colour.
+
+The spa-voucher pens are for light blue cardstock:
+
+- Blue: the two large titles, "zavři oči, zpomal a dýchej", the water, the steam, the stones and the circles.
+- Purple: the lotus flowers and "sauna ~ vířivka ~ masáž ~ klid".
+- Green: the leaves and the bamboo.
+
+The spa-voucher has small pen ticks in two cut-off corners. They are intended.
+To put in the banknote, push each corner into one curved slot. The drawing under the banknote shows when you take it out.
 
 The black lines on upload come from the author's Design Space screen on 2026-12-22.
 A `generate.py` file is the author's tool. You do not need it.
@@ -140,4 +152,4 @@ Do not sell the files or the things that you make from them.
 
 The letters of deda-tag come from the font Nunito (weight 650). Nunito is under the SIL Open Font License 1.1 (`christmas/deda-tag/OFL.txt`).
 
-The letters of dress-voucher come from the font [Relief SingleLine](https://github.com/isdat-type/Relief-SingleLine), under the SIL Open Font License 1.1 (`christmas/dress-voucher/OFL.txt`).
+The letters of dress-voucher and spa-voucher come from the font [Relief SingleLine](https://github.com/isdat-type/Relief-SingleLine), under the SIL Open Font License 1.1 (`christmas/dress-voucher/OFL.txt`).
