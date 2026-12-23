@@ -32,8 +32,8 @@ TITLE_HALF = 0.45  # half the distance between the two pen lines of the title
 INK_CLEAR = 3.0  # ink edge to cut edge
 TICK = 1.5  # pen ticks on the waste: they give each pen layer the size of the card
 
-CARD = "#fdf6e3"
-PENS = {"black": "#222222", "green": "#2e7d32", "red": "#c62828", "gold": "#b8860b"}
+CARD = "#cfe8c4"  # light green cardstock
+PENS = {"black": "#222222", "green": "#1b5e20", "red": "#c62828"}
 
 
 def glyphs():
@@ -98,7 +98,7 @@ def flake(x, y, r):
 
 
 def tree(x, y, w, h):
-    """Three-tier tree, top at (x, y). Returns (green, red, gold) lines."""
+    """Three-tier tree, top at (x, y). Returns (green, red) lines."""
     right = [(0, 0), (0.3, 0.3), (0.14, 0.3), (0.4, 0.6), (0.22, 0.6), (0.5, 0.88)]
     half = [(x + px * w, y + py * h) for px, py in right]
     left = [(2 * x - px, py) for px, py in half]
@@ -118,7 +118,7 @@ def tree(x, y, w, h):
         (-0.26, 0.8),
     ]
     red = [circle(x + px * w, y + py * h, 0.035 * w) for px, py in baubles]
-    return [outline, trunk], red, [star(x, y - 4.5, 4.0)]
+    return [outline, trunk], [*red, star(x, y - 4.5, 4.0)]
 
 
 def bow(x, y):
@@ -147,25 +147,24 @@ def art():
     layers = {name: [] for name in PENS}
     cx = W / 2
 
-    # Frame: a double line, gold outside, red inside
-    for name, inset in (("gold", 4.0), ("red", 5.6)):
+    # Frame: a double line, green outside, red inside
+    for name, inset in (("green", 4.0), ("red", 5.6)):
         ring = card().buffer(-inset, quad_segs=32)
         layers[name].append(list(ring.exterior.coords))
 
     layers["red"] += title()
     layers["green"] += text("na oblečení", 8.0, cx, 39)
-    layers["gold"] += text("BIANKO ŠEK", 3.6, cx, 50, track=1.2)
+    layers["black"] += text("BIANKO ŠEK", 3.6, cx, 50, track=1.2)
     for x in (cx - 26, cx + 26):
-        layers["gold"].append(star(x, 48.2, 2.2))
+        layers["red"].append(star(x, 48.2, 2.2))
     layers["black"] += text("Platí v jakémkoli obchodě", 4.2, cx, 63)
     layers["black"] += text("na jakoukoli částku", 4.2, cx, 71)
     layers["green"] += text("Veselé Vánoce!", 4.6, cx, 84)
 
     for x in (27.0, W - 27.0):
-        green, red, gold = tree(x, 30, 30, 50)
+        green, red = tree(x, 30, 30, 50)
         layers["green"] += green
         layers["red"] += red
-        layers["gold"] += gold
         layers["red"] += bow(x, 14)
     for x, y, r in (
         (47, 33, 3),
@@ -175,13 +174,13 @@ def art():
         (13, 45, 2.2),
         (192, 45, 2.2),
     ):
-        layers["gold"] += flake(x, y, r)
+        layers["green"] += flake(x, y, r)
     return layers
 
 
 def card():
     corners = unary_union(
-        [Point(x, y).buffer(NOTCH, quad_segs=32) for x in (0, W) for y in (0, H)]
+        [Point(x, y).buffer(NOTCH, quad_segs=32) for x in (0, W) for y in (0, H)],
     )
     return orient(Polygon(box(0, 0, W, H).difference(corners).exterior))
 
@@ -252,7 +251,7 @@ def main() -> int:
     pieces.mkdir(exist_ok=True)
     piece = pieces / "card.svg"
     piece.write_text(
-        svg(W, H, cut(d_cut()), *[pen(n, d_open(ls)) for n, ls in layers.items()])
+        svg(W, H, cut(d_cut()), *[pen(n, d_open(ls)) for n, ls in layers.items()]),
     )
     check = subprocess.run(
         [sys.executable, CHECKER, piece, "--size-mm", str(W), str(H), "--mat", "12x12",
