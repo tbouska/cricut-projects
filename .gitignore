@@ -2,3 +2,4 @@
 # made again by generate.py or a renderer
 pieces/
 *.png
+__pycache__/

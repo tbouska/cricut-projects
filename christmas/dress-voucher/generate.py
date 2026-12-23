@@ -120,7 +120,7 @@ def wave(y, sag):
         [
             (x, y + sag * sin(pi * (x - TREE_X + 17) / 17))
             for x in (TREE_X - 17 + i / 2 for i in range(69))
-        ]
+        ],
     )
 
 
@@ -135,23 +135,30 @@ def baubles():
     return out
 
 
-GARLANDS = ((43.0, 2.2, (0.5,)), (56.0, -2.5, (-5.0, 6.0)), (69.0, 2.8, (-7.5, 2.0, 10.0)))
+GARLANDS = (
+    (43.0, 2.2, (0.5,)),
+    (56.0, -2.5, (-5.0, 6.0)),
+    (69.0, 2.8, (-7.5, 2.0, 10.0)),
+)
 
 
 def tree_holes():
     """Openings of the left tree: the card that stays is the garlands and baubles."""
     right = [(0, 28), (8, 46), (4.5, 46), (11.5, 61), (7, 61), (15, 77)]
     outline = Polygon(
-        [(TREE_X + x, y) for x, y in right]
-        + [(TREE_X - x, y) for x, y in right[::-1]]
+        [(TREE_X + x, y) for x, y in right] + [(TREE_X - x, y) for x, y in right[::-1]],
     )
     keep = unary_union(
         [wave(y, sag).buffer(GARLAND / 2) for y, sag, _ in GARLANDS]
-        + [Point(x, y).buffer(BAUBLE) for x, y in baubles()]
+        + [Point(x, y).buffer(BAUBLE) for x, y in baubles()],
     )
     # opening: drop the slivers and round the tips that would tear
     rest = outline.difference(keep).buffer(-0.9).buffer(0.9)
-    return [*rest.geoms, star_hole(TREE_X, 20.5, 6.5), box(TREE_X - 3, 79.5, TREE_X + 3, 84)]
+    return [
+        *rest.geoms,
+        star_hole(TREE_X, 20.5, 6.5),
+        box(TREE_X - 3, 79.5, TREE_X + 3, 84),
+    ]
 
 
 def title():
@@ -172,9 +179,13 @@ def art():
 
     # Frame: a double line inside the lace edge, green outside, red inside
     for name, inset in (("green", 7.6), ("red", 9.0)):
-        ring = box(0, 0, W, H).buffer(-inset).difference(
-            unary_union(
-                [Point(x, y).buffer(NOTCH + inset) for x in (0, W) for y in (0, H)]
+        ring = (
+            box(0, 0, W, H)
+            .buffer(-inset)
+            .difference(
+                unary_union(
+                    [Point(x, y).buffer(NOTCH + inset) for x in (0, W) for y in (0, H)],
+                ),
             )
         )
         layers[name].append(list(ring.exterior.coords))
@@ -209,11 +220,11 @@ def outline():
     d = SCALLOP_DEPTH
     shape = unary_union(
         [box(d, d, W - d, H - d)]
-        + [Point(c).buffer(SCALLOP, quad_segs=32) for c in centres]
+        + [Point(c).buffer(SCALLOP, quad_segs=32) for c in centres],
     )
     corners = [(x, y) for x in (0, W) for y in (0, H)]
     shape = shape.difference(
-        unary_union([Point(c).buffer(NOTCH, quad_segs=32) for c in corners])
+        unary_union([Point(c).buffer(NOTCH, quad_segs=32) for c in corners]),
     )
     eyelets = [
         c
@@ -243,7 +254,11 @@ def card():
 def coupon():
     """Test piece with the finest features of the card."""
     shape = box(0, 0, 40, 22)
-    for hole in (flake_hole(10, 11, 4.5), star_hole(23, 11, 6.5), Point(34, 11).buffer(EYELET)):
+    for hole in (
+        flake_hole(10, 11, 4.5),
+        star_hole(23, 11, 6.5),
+        Point(34, 11).buffer(EYELET),
+    ):
         shape = shape.difference(hole)
     return orient(shape)
 

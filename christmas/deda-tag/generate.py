@@ -39,7 +39,9 @@ NAME = "Děda"
 FONT = OUT / "Nunito-Deda.ttf"
 TRACK = 1.0  # extra blank between two letters
 MARK_CLEAR = 2.2  # card between the caron and the e
-BRIDGE = 2.6  # width of the card that holds the inside of a letter (green, glued to white)
+BRIDGE = (
+    2.6  # width of the card that holds the inside of a letter (green, glued to white)
+)
 SLIT = {"D": "down", "ě": "right", "d": "down", "a": "down"}  # side of the stencil slit
 SKIRT_MID = 98.0  # the name is centred at this height: the middle of the bottom tier
 CAPS = [x / 4 for x in range(64, 28, -1)]  # tried from the biggest cap height down
@@ -120,7 +122,9 @@ def name_line(font, cap):
     for char in NAME:
         shape = bridged(scale(glyph(font, char), k, -k, origin=(0, 0)), SLIT[char])
         marks = sorted(getattr(shape, "geoms", [shape]), key=lambda g: g.centroid.y)
-        if len(marks) > 1:  # the caron: lift it clear of the letter so the card between holds
+        if (
+            len(marks) > 1
+        ):  # the caron: lift it clear of the letter so the card between holds
             body = unary_union(marks[1:])
             lift = max(0.0, MARK_CLEAR - marks[0].distance(body))
             shape = unary_union([translate(marks[0], 0, -lift), body])
@@ -155,9 +159,15 @@ def name_shape(outline, hole_shape):
 # --- The tree --------------------------------------------------------------------------
 def tree():
     tip = Point(CX, HOLE_Y).buffer(TIP_R, quad_segs=32)
+
     def tier(top, hw_top, base, hw_base):
         return Polygon(
-            [(CX - hw_top, top), (CX + hw_top, top), (CX + hw_base, base), (CX - hw_base, base)],
+            [
+                (CX - hw_top, top),
+                (CX + hw_top, top),
+                (CX + hw_base, base),
+                (CX - hw_base, base),
+            ],
         )
 
     tiers = [  # the wide bottom tier is a skirt that carries the name
