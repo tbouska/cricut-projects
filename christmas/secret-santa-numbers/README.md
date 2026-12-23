@@ -22,4 +22,6 @@ The pen layer also has two 1.5 mm ticks on the waste, at opposite corners. They 
 2. In the Layers panel, click the line layer.
 3. Set Operation to **Pen**.
 4. Click the colour square next to Operation. Select your pen.
-5. Do steps 9 to 25 of the [main procedure](../../README.md#in-design-space).
+5. Press Cmd+A (Ctrl+A on Windows). Click **Attach** in the Layers panel.
+   Expected result: one Attach set holds all layers. Without it, Design Space spreads the layers over the mat.
+6. Do steps 10 to 25 of the [main procedure](../../README.md#in-design-space).

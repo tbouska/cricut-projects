@@ -26,6 +26,8 @@ Each pen layer also has two small ticks in cut-off corners. They are intended.
 4. Click one line layer. The Canvas highlights its lines.
 5. Click the colour square next to Operation. Select the pen from the table above.
 6. Do steps 4 and 5 for the other two line layers.
-7. Do steps 9 to 25 of the [main procedure](../../README.md#in-design-space).
-8. Leave the card on the mat. Lift out the small waste pieces.
-9. Peel the mat away from the card.
+7. Press Cmd+A (Ctrl+A on Windows). Click **Attach** in the Layers panel.
+   Expected result: one Attach set holds all layers. Without it, Design Space spreads the layers over the mat.
+8. Do steps 10 to 25 of the [main procedure](../../README.md#in-design-space).
+9. Leave the card on the mat. Lift out the small waste pieces.
+10. Peel the mat away from the card.

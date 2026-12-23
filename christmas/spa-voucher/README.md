@@ -26,7 +26,9 @@ Each pen layer also has small ticks in two cut-off corners. They are intended.
 4. Click one line layer. The Canvas highlights its lines.
 5. Click the colour square next to Operation. Select the pen from the table above.
 6. Do steps 4 and 5 for the other two line layers.
-7. Do steps 9 to 25 of the [main procedure](../../README.md#in-design-space).
-8. Push each corner of the banknote into one curved slot.
+7. Press Cmd+A (Ctrl+A on Windows). Click **Attach** in the Layers panel.
+   Expected result: one Attach set holds all layers. Without it, Design Space spreads the layers over the mat.
+8. Do steps 10 to 25 of the [main procedure](../../README.md#in-design-space).
+9. Push each corner of the banknote into one curved slot.
 
 The drawing under the banknote shows when you take it out.
