@@ -20,7 +20,7 @@ To get a file, click its name in the table. Then click the download button.
 | **secret-santa-numbers**: 1 to 20 on 20 tags, one A4 sheet | [sheet.svg](christmas/secret-santa-numbers/sheet.svg) | W 19.07 cm, H 27.75 cm | 1: the numbers | the tag shapes |
 | **advent-tree**: tree with ornaments 1 to 24, one A4 sheet | [advent-tree.svg](christmas/advent-tree/advent-tree.svg) | W 19.6 cm, H 27.6 cm | 8: black, dark green, green, light green, brown, gold, red, blue | the tree |
 | **deda-tag**: tree tag with the name Děda cut out, two layers (white, green) that you glue | [sheet.svg](christmas/deda-tag/sheet.svg) | W 6 cm, H 13 cm | none | 2: white tree, green tree with the name |
-| **dress-voucher**: Czech gift voucher for clothing, valid in any shop for any amount, for a 21 x 10 cm envelope, one A4 sheet | [sheet.svg](christmas/dress-voucher/sheet.svg) | W 9.5 cm, H 20.5 cm (the card lies on its side) | 3: black, dark green, red | the card |
+| **dress-voucher**: Czech gift voucher for clothing with a lace edge and cut-out trees, stars and snowflakes, valid in any shop for any amount, for a 21 x 10 cm envelope, one A4 sheet | [sheet.svg](christmas/dress-voucher/sheet.svg) | W 9.5 cm, H 20.5 cm (the card lies on its side) | 3: black, dark green, red | the card with its holes |
 | **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | W 11 cm, H 3.4 cm | 2: black, green | the tag |
 
 Design Space has no project file that you can download or share.
@@ -33,9 +33,11 @@ The secret-santa-numbers sheet has two 1.5 mm pen ticks on the waste, at opposit
 The dress-voucher has small pen ticks in two cut-off corners. They are intended.
 Design Space can show all its lines in black after the upload. At step 8, click one line layer to see which lines it holds. Then give it its pen:
 
-- Dark green: the trees, the outer frame, the snowflakes, "na oblečení" and "Veselé Vánoce!".
-- Red: the title, the inner frame, the bows, the baubles and the stars.
+- Dark green: the outer frame, "na oblečení" and "Veselé Vánoce!".
+- Red: the title, the inner frame, the rings on the baubles and the two small stars.
 - Black: "BIANKO ŠEK" and the two lines that start with "Platí" and "na jakoukoli".
+
+The dress-voucher has many small holes. After the cut, leave the card on the mat and lift the waste pieces out first. Then peel the mat away from the card.
 
 The dress-voucher pens are for light green cardstock. The preview shows that colour.
 

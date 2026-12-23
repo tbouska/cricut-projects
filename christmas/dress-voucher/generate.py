@@ -5,7 +5,8 @@
 """Generate a 205 x 95 mm Christmas dress voucher for a DL envelope, Cricut Maker 5.
 
 Run: uv run --script generate.py
-The card is a cut outline with notched corners. Text and decorations are pen, one layer per colour.
+The card has a scalloped lace edge, openwork trees and cut-through stars and snowflakes.
+The text is pen, one layer per colour.
 Writes the Design Space sheet, a preview and one analysis file, then measures the card with the
 design-cricut checker. Exits nonzero on any failure.
 """
@@ -13,10 +14,11 @@ design-cricut checker. Exits nonzero on any failure.
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from math import cos, pi, sin
+from math import cos, hypot, pi, sin
 from pathlib import Path
 
 from shapely import LineString, Point, Polygon, box, unary_union
+from shapely.affinity import scale
 from shapely.geometry.polygon import orient
 from svgpathtools import Line, parse_path
 
@@ -26,10 +28,17 @@ FONT = OUT / "ReliefSingleLine.svg"  # Relief SingleLine, SIL OFL, see OFL.txt
 
 # Finished card (mm). The envelope is 210 x 100.
 W, H = 205.0, 95.0
-NOTCH = 6.0  # radius of the concave corners
+NOTCH = 8.0  # radius of the concave corners
+SCALLOP = 4.4  # radius of one bump of the edge
+SCALLOP_DEPTH = 1.8
+EYELET = 1.3  # radius of the hole in each bump
+TREE_X = 27.5  # centre of the left tree, the right one is its mirror image
+GARLAND = 2.6  # width of the card strips that cross a tree
+BAUBLE = 3.2  # radius
+SLOT = 1.8  # width of a snowflake arm
 PEN_TIP = 0.4
 TITLE_HALF = 0.45  # half the distance between the two pen lines of the title
-INK_CLEAR = 3.0  # ink edge to cut edge
+INK_CLEAR = 1.2  # ink edge to cut edge
 TICK = 1.5  # pen ticks on the waste: they give each pen layer the size of the card
 
 CARD = "#cfe8c4"  # light green cardstock
@@ -97,38 +106,52 @@ def flake(x, y, r):
     return lines
 
 
-def tree(x, y, w, h):
-    """Three-tier tree, top at (x, y). Returns (green, red) lines."""
-    right = [(0, 0), (0.3, 0.3), (0.14, 0.3), (0.4, 0.6), (0.22, 0.6), (0.5, 0.88)]
-    half = [(x + px * w, y + py * h) for px, py in right]
-    left = [(2 * x - px, py) for px, py in half]
-    outline = left[::-1] + half[1:] + [left[-1]]
-    trunk = [
-        (x - 0.08 * w, y + 0.88 * h),
-        (x - 0.08 * w, y + h),
-        (x + 0.08 * w, y + h),
-        (x + 0.08 * w, y + 0.88 * h),
-    ]
-    baubles = [
-        (-0.04, 0.22),
-        (0.1, 0.47),
-        (-0.17, 0.51),
-        (-0.02, 0.73),
-        (0.23, 0.79),
-        (-0.26, 0.8),
-    ]
-    red = [circle(x + px * w, y + py * h, 0.035 * w) for px, py in baubles]
-    return [outline, trunk], [*red, star(x, y - 4.5, 4.0)]
+def star_hole(x, y, r):
+    return Polygon(star(x, y, r)).buffer(-0.3).buffer(0.3)
 
 
-def bow(x, y):
-    """Ribbon bow with two tails, knot at (x, y)."""
-    loop = [(0, 0), (-4, -3.5), (-8, -4), (-9, -1), (-8, 2.5), (-4, 2), (0, 0)]
-    tail = [(0, 0), (-3, 4), (-6, 7)]
+def flake_hole(x, y, r):
+    return unary_union([LineString(line) for line in flake(x, y, r)]).buffer(SLOT / 2)
+
+
+def wave(y, sag):
+    """A garland across the left tree."""
+    return LineString(
+        [
+            (x, y + sag * sin(pi * (x - TREE_X + 17) / 17))
+            for x in (TREE_X - 17 + i / 2 for i in range(69))
+        ]
+    )
+
+
+def baubles():
+    """(x, y) of the baubles of the left tree, each one on a garland."""
     out = []
-    for side in (1, -1):
-        out += [[(x + side * px, y + py) for px, py in part] for part in (loop, tail)]
-    return out + [circle(x, y, 1.2)]
+    for y, sag, dxs in GARLANDS:
+        line = wave(y, sag)
+        for dx in dxs:
+            cut_line = LineString([(TREE_X + dx, 0), (TREE_X + dx, H)])
+            out.append((TREE_X + dx, line.intersection(cut_line).y))
+    return out
+
+
+GARLANDS = ((43.0, 2.2, (0.5,)), (56.0, -2.5, (-5.0, 6.0)), (69.0, 2.8, (-7.5, 2.0, 10.0)))
+
+
+def tree_holes():
+    """Openings of the left tree: the card that stays is the garlands and baubles."""
+    right = [(0, 28), (8, 46), (4.5, 46), (11.5, 61), (7, 61), (15, 77)]
+    outline = Polygon(
+        [(TREE_X + x, y) for x, y in right]
+        + [(TREE_X - x, y) for x, y in right[::-1]]
+    )
+    keep = unary_union(
+        [wave(y, sag).buffer(GARLAND / 2) for y, sag, _ in GARLANDS]
+        + [Point(x, y).buffer(BAUBLE) for x, y in baubles()]
+    )
+    # opening: drop the slivers and round the tips that would tear
+    rest = outline.difference(keep).buffer(-0.9).buffer(0.9)
+    return [*rest.geoms, star_hole(TREE_X, 20.5, 6.5), box(TREE_X - 3, 79.5, TREE_X + 3, 84)]
 
 
 def title():
@@ -147,9 +170,13 @@ def art():
     layers = {name: [] for name in PENS}
     cx = W / 2
 
-    # Frame: a double line, green outside, red inside
-    for name, inset in (("green", 4.0), ("red", 5.6)):
-        ring = card().buffer(-inset, quad_segs=32)
+    # Frame: a double line inside the lace edge, green outside, red inside
+    for name, inset in (("green", 7.6), ("red", 9.0)):
+        ring = box(0, 0, W, H).buffer(-inset).difference(
+            unary_union(
+                [Point(x, y).buffer(NOTCH + inset) for x in (0, W) for y in (0, H)]
+            )
+        )
         layers[name].append(list(ring.exterior.coords))
 
     layers["red"] += title()
@@ -159,30 +186,66 @@ def art():
         layers["red"].append(star(x, 48.2, 2.2))
     layers["black"] += text("Platí v jakémkoli obchodě", 4.2, cx, 63)
     layers["black"] += text("na jakoukoli částku", 4.2, cx, 71)
-    layers["green"] += text("Veselé Vánoce!", 4.6, cx, 84)
+    layers["green"] += text("Veselé Vánoce!", 4.6, cx, 82)
 
-    for x in (27.0, W - 27.0):
-        green, red = tree(x, 30, 30, 50)
-        layers["green"] += green
-        layers["red"] += red
-        layers["red"] += bow(x, 14)
-    for x, y, r in (
-        (47, 33, 3),
-        (158, 33, 3),
-        (45, 86, 2.4),
-        (160, 86, 2.4),
-        (13, 45, 2.2),
-        (192, 45, 2.2),
-    ):
-        layers["green"] += flake(x, y, r)
+    # A red ring on each bauble
+    for x, y in baubles():
+        layers["red"] += [circle(x, y, 1.4), circle(W - x, y, 1.4)]
     return layers
 
 
-def card():
-    corners = unary_union(
-        [Point(x, y).buffer(NOTCH, quad_segs=32) for x in (0, W) for y in (0, H)],
+def outline():
+    """Scalloped edge with notched corners, and the centres of the bumps."""
+    centres = []
+    for length, at in (
+        (W, lambda t: (t, SCALLOP)),
+        (W, lambda t: (t, H - SCALLOP)),
+        (H, lambda t: (SCALLOP, t)),
+        (H, lambda t: (W - SCALLOP, t)),
+    ):
+        n = round((length - 2 * SCALLOP) / 8.0)
+        step = (length - 2 * SCALLOP) / n
+        centres += [at(SCALLOP + i * step) for i in range(n + 1)]
+    d = SCALLOP_DEPTH
+    shape = unary_union(
+        [box(d, d, W - d, H - d)]
+        + [Point(c).buffer(SCALLOP, quad_segs=32) for c in centres]
     )
-    return orient(Polygon(box(0, 0, W, H).difference(corners).exterior))
+    corners = [(x, y) for x in (0, W) for y in (0, H)]
+    shape = shape.difference(
+        unary_union([Point(c).buffer(NOTCH, quad_segs=32) for c in corners])
+    )
+    eyelets = [
+        c
+        for c in dict.fromkeys(centres)
+        if min(hypot(c[0] - x, c[1] - y) for x, y in corners) > NOTCH + EYELET + 2.5
+    ]
+    return shape, eyelets
+
+
+def card():
+    shape, eyelets = outline()
+    left = tree_holes() + [
+        flake_hole(47, 35, 4.5),
+        flake_hole(52, 54, 6.0),
+        flake_hole(49.5, 74, 5.0),
+    ]
+    holes = left + [scale(h, -1, 1, origin=(W / 2, 0)) for h in left]
+    holes += [Point(c).buffer(EYELET, quad_segs=16) for c in eyelets]
+    for hole in holes:
+        shape = shape.difference(hole)
+    assert shape.geom_type == "Polygon" and len(shape.interiors) == len(holes), (
+        "holes merge or cut through the edge"
+    )
+    return orient(shape)
+
+
+def coupon():
+    """Test piece with the finest features of the card."""
+    shape = box(0, 0, 40, 22)
+    for hole in (flake_hole(10, 11, 4.5), star_hole(23, 11, 6.5), Point(34, 11).buffer(EYELET)):
+        shape = shape.difference(hole)
+    return orient(shape)
 
 
 # --- SVG output: the sheet is portrait (card turned 90 degrees), so A4 goes on the mat as usual ---
@@ -197,8 +260,12 @@ def d_open(lines, move=lambda x, y: (x, y)):
     )
 
 
-def d_cut(move=lambda x, y: (x, y)):
-    return d_open([card().exterior.coords[:-1]], move) + " Z"
+def d_cut(move=lambda x, y: (x, y), shape=None):
+    shape = shape or card()
+    return " ".join(
+        d_open([ring.coords[:-1]], move) + " Z"
+        for ring in (shape.exterior, *shape.interiors)
+    )
 
 
 def svg(width, height, *body):
@@ -253,6 +320,7 @@ def main() -> int:
     piece.write_text(
         svg(W, H, cut(d_cut()), *[pen(n, d_open(ls)) for n, ls in layers.items()]),
     )
+    (pieces / "test.svg").write_text(svg(40, 22, cut(d_cut(shape=coupon()))))
     check = subprocess.run(
         [sys.executable, CHECKER, piece, "--size-mm", str(W), str(H), "--mat", "12x12",
          "--usable-mm", "278", "190", "--ink-mm", str(INK_CLEAR)],
