@@ -2,11 +2,11 @@
 # requires-python = ">=3.10"
 # dependencies = ["shapely>=2.1,<3", "svgpathtools>=1.6"]
 # ///
-"""Generate five small stickers on one sheet of permanent vinyl, Cricut Maker 5.
+"""Generate five small stickers from permanent vinyl in three colours, Cricut Maker 5.
 
 Run: uv run --script generate.py
 Cuts only. Janička and Lulu are one-piece labels with the name cut out of them.
-Leni is cut letter by letter. A star and a heart are cut shapes. A weeding box is cut around all.
+Leni is cut letter by letter. A star and a heart are cut shapes. Each colour is one layer with a weeding box of its own.
 Writes the Design Space sheet, a preview and analysis files, then measures every piece with the
 design-cricut checker. Exits nonzero on any failure.
 """
@@ -40,10 +40,9 @@ NAME_SMALL = 5.6  # height of the lowercase letters of a cut-out name
 NAME_DOT = 1.2
 CARON = 0.8  # stroke width of the caron
 HOOK = 220  # font units: where the top hook of a cut-out a ends
-MARGIN, GAP = 3.0, 3.0  # around and between the pieces
-SHEET_W, SHEET_H = 40.0 + 2 * MARGIN, 4 * HEIGHT + 3 * GAP + 2 * MARGIN
+MARGIN, GAP = 3.0, 3.0  # around and between the pieces, and between the weeding boxes
 
-FILL = "#c2185b"
+COLOURS = {"black": "#111111", "white": "#ffffff", "gold": "#c9a227"}
 
 FONT_GLYPHS = {
     g.get("unicode"): (float(g.get("horiz-adv-x", 280)), g.get("d", ""))
@@ -189,27 +188,41 @@ def heart():
     return fit(fit(shape).buffer(-0.3).buffer(0.3))  # round the bottom point
 
 
+def stack(rows):
+    """Put rows of parts under each other, centred in a weeding box. Returns width, height, parts."""
+    sizes = [unary_union(list(row.values())).bounds for row in rows]
+    width = max(x1 - x0 for x0, _, x1, _ in sizes) + 2 * MARGIN
+    parts, y = {}, MARGIN
+    for row, (x0, y0, x1, y1) in zip(rows, sizes):
+        for name, part in row.items():
+            parts[name] = translate(part, (width - (x1 - x0)) / 2 - x0, y - y0)
+        y += y1 - y0 + GAP
+    return width, y - GAP + MARGIN, parts
+
+
 def place():
-    """name -> cut piece on the sheet."""
-    pieces = {}
-    rows = [MARGIN + i * (HEIGHT + GAP) for i in range(4)]
-
-    for name, width, y, key in (
-        ("Janička", 40.0, rows[0], "janicka"),
-        ("Lulu", 30.0, rows[1], "lulu"),
-    ):
-        for i, part in enumerate(label(name, width)):
-            pieces[f"{key}-{i}"] = translate(part, (SHEET_W - width) / 2, y)
-
+    """colour -> (weeding box, name -> cut piece), the boxes under each other on the sheet."""
+    names = {
+        key: {f"{key}-{i}": part for i, part in enumerate(label(name, width))}
+        for key, name, width in (("janicka", "Janička", 40.0), ("lulu", "Lulu", 30.0))
+    }
     letters, width = cut_letters("Leni")
     assert width <= 40.0, f"Leni is {width:.1f} mm wide"
-    for i, parts in enumerate(letters):
-        for j, part in enumerate(parts):
-            pieces[f"leni-{i}-{j}"] = translate(part, (SHEET_W - width) / 2, rows[2])
+    leni = {f"leni-{i}-{j}": part for i, parts in enumerate(letters) for j, part in enumerate(parts)}
+    blocks = {
+        "black": [names["janicka"], names["lulu"], {"heart": heart()}],
+        "white": [leni],
+        "gold": [{"star": star()}],
+    }
 
-    pieces["star"] = translate(star(), SHEET_W / 2 - 14, rows[3])
-    pieces["heart"] = translate(heart(), SHEET_W / 2 + 3, rows[3])
-    return pieces
+    placed, y = {}, 0.0
+    for colour, rows in blocks.items():
+        width, height, parts = stack(rows)
+        x = (40.0 + 2 * MARGIN - width) / 2  # centred below the widest box, for the preview
+        frame = orient(box(x, y, x + width, y + height))
+        placed[colour] = frame, {name: translate(part, x, y) for name, part in parts.items()}
+        y += height + GAP
+    return placed
 
 
 def d_cut(shapes):
@@ -231,7 +244,7 @@ def svg(width, height, *body):
     )
 
 
-def check(name, shape):
+def check(name, shape, fill):
     """Write one piece as its own analysis file and measure it."""
     x0, y0, x1, y1 = shape.bounds
     path = OUT / "pieces" / f"{name}.svg"
@@ -239,7 +252,7 @@ def check(name, shape):
         svg(
             round(x1 - x0, 3),
             round(y1 - y0, 3),
-            f'<path id="cut" fill="{FILL}" d="{d_cut([orient(translate(shape, -x0, -y0))])}"/>',
+            f'<path id="cut" fill="{fill}" d="{d_cut([orient(translate(shape, -x0, -y0))])}"/>',
         ),
     )
     run = subprocess.run(
@@ -253,39 +266,49 @@ def check(name, shape):
 
 
 def main() -> int:
-    pieces = place()
-    w, h = SHEET_W, SHEET_H
-    frame = orient(box(0, 0, w, h))
+    placed = place()
+    w = max(frame.bounds[2] for frame, _ in placed.values())
+    h = max(frame.bounds[3] for frame, _ in placed.values())
 
     (OUT / "sheet.svg").write_text(
         svg(
             w,
             h,
-            f'<path id="cut" fill="{FILL}" fill-rule="evenodd" d="{d_cut([frame, *pieces.values()])}"/>',
+            *[
+                f'<path id="cut-{colour}" fill="{COLOURS[colour]}" fill-rule="evenodd" '
+                f'd="{d_cut([frame, *pieces.values()])}"/>'
+                for colour, (frame, pieces) in placed.items()
+            ],
         ),
     )
     (OUT / "preview.svg").write_text(
         svg(
             w,
             h,
-            f'<rect width="{w:g}" height="{h:g}" fill="#e8edf0"/>',
-            f'<path fill="{FILL}" fill-rule="evenodd" d="{d_cut(pieces.values())}"/>',
+            f'<rect width="{w:g}" height="{h:g}" fill="#b8c4cc"/>',
+            *[
+                f'<path fill="{COLOURS[colour]}" fill-rule="evenodd" d="{d_cut(pieces.values())}"/>'
+                for colour, (_, pieces) in placed.items()
+            ],
         ),
     )
 
     (OUT / "pieces").mkdir(exist_ok=True)
     for old in (OUT / "pieces").glob("*.svg"):
         old.unlink()
-    failed = sum(check(name, shape) for name, shape in pieces.items())
-
-    shapes = list(pieces.values())
-    near = min(a.distance(b) for i, a in enumerate(shapes) for b in shapes[i + 1 :])
-    near = min(near, min(frame.exterior.distance(s) for s in shapes))
-    print(f"closest pieces: {near:.2f} mm")
-    for name, shape in pieces.items():
-        x0, y0, x1, y1 = shape.bounds
-        print(f"{name}: {x1 - x0:.1f} x {y1 - y0:.1f} mm")
-    failed += round(near, 3) < 1.0
+    failed = 0
+    for colour, (frame, pieces) in placed.items():
+        failed += sum(check(name, shape, COLOURS[colour]) for name, shape in pieces.items())
+        shapes = list(pieces.values())
+        gaps = [a.distance(b) for i, a in enumerate(shapes) for b in shapes[i + 1 :]]
+        near = min(gaps + [frame.exterior.distance(s) for s in shapes])
+        x0, y0, x1, y1 = frame.bounds
+        print(f"{colour}: box {x1 - x0:.1f} x {y1 - y0:.1f} mm, closest pieces {near:.2f} mm")
+        failed += round(near, 3) < 1.0
+        for name, shape in pieces.items():
+            x0, y0, x1, y1 = shape.bounds
+            print(f"  {name}: {x1 - x0:.1f} x {y1 - y0:.1f} mm")
+    print(f"sheet: {w:.1f} x {h:.1f} mm")
     print("FAIL" if failed else "PASS")
     return 1 if failed else 0
 
