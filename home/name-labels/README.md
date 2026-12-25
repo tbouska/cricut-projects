@@ -9,7 +9,7 @@ All of them are cuts only. No pen.
 
 | Sticker | Size | How it looks |
 |---|---|---|
-| Janička | 4 x 1 cm | one piece, the name is cut out of it |
+| Janička | 4 x 1 cm | the name is cut out of it, plus the two insides of the letters "a" |
 | Lulu | 3 x 1 cm | one piece, the name is cut out of it |
 | Leni | 2.9 x 1 cm together | single letters |
 | star | 1.05 x 1 cm | a star |
@@ -22,7 +22,7 @@ Use a vinyl colour that is clearly different from that surface.
 
 | Layer | Operation | Vinyl | What the layer cuts |
 |---|---|---|---|
-| cut | Basic Cut | one colour | the two labels with their names, the letters of "Leni", the star, the heart and a frame around them |
+| cut | Basic Cut | one colour | the two labels with their names, the insides of the two "a", the letters of "Leni", the star, the heart and a frame around them |
 
 The frame makes it easy to peel off the waste.
 
@@ -67,6 +67,7 @@ Weed means: remove the vinyl that is not part of a sticker. Leave the backing pa
 
 15. Peel off the vinyl between the frame and the stickers. Keep the dot of the "i".
 16. With the weeding tool, lift out all the letters of "Janička", with the dot and the hook above the "č".
+    Keep the small piece inside each "a". It is part of the sticker.
 17. Lift out all the letters of "Lulu".
 18. Lift out the small piece inside the "e" of "Leni".
 
@@ -75,9 +76,11 @@ Weed means: remove the vinyl that is not part of a sticker. Leave the backing pa
 Permanent vinyl does not move after you press it on. Check the position before you press.
 
 19. Clean the object and let it dry.
-20. Cut a piece of transfer tape for one sticker. For Leni, one piece holds all letters and the dot.
+20. Cut a piece of transfer tape for one sticker. One piece holds all of "Janička" with the insides of the "a",
+    or all letters of "Leni" with the dot.
 21. Press the tape on the sticker and rub it. Lift the tape slowly.
     Expected result: the sticker is on the tape and the backing paper stays on the mat.
+    If the inside of an "a" stays on the backing, stick it in its place by hand after step 23.
 22. Put the tape on the object. Rub the sticker hard.
 23. Peel off the tape slowly, flat against the surface. The sticker stays.
 24. Do steps 20 to 23 for each other sticker.

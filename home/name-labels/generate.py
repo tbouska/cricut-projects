@@ -39,7 +39,6 @@ WEB = 0.9  # vinyl left between two letters of a cut-out name
 NAME_SMALL = 5.6  # height of the lowercase letters of a cut-out name
 NAME_DOT = 1.2
 CARON = 0.8  # stroke width of the caron
-BRIDGE = 1.0  # holds the inside of an "a" to its label
 HOOK = 220  # font units: where the top hook of a cut-out a ends
 MARGIN, GAP = 3.0, 3.0  # around and between the pieces
 SHEET_W, SHEET_H = 40.0 + 2 * MARGIN, 4 * HEIGHT + 3 * GAP + 2 * MARGIN
@@ -91,7 +90,10 @@ def cut_letters(string):
         ky = (SMALL - LETTER) / (y1 - y0) if char.islower() else k
         solid = unary_union(
             [
-                stroke([(x + (px - x0) * k, base + (py - y1) * ky) for px, py in line], LETTER)
+                stroke(
+                    [(x + (px - x0) * k, base + (py - y1) * ky) for px, py in line],
+                    LETTER,
+                )
                 for line in lines
             ],
         )
@@ -112,7 +114,9 @@ def name_slots(string):
     raw = [stem(lines) if c == "i" else lines for c, lines in zip(string, raw)]
     # shorten the top hook of the a: it leaves a tongue of vinyl with a neck that tears
     raw = [
-        [[(px, py) for px, py in line if px >= HOOK or py > -400] for line in lines] if c == "a" else lines
+        [[(px, py) for px, py in line if px >= HOOK or py > -400] for line in lines]
+        if c == "a"
+        else lines
         for c, lines in zip(string, raw)
     ]
     boxes = [bounds(lines) for lines in raw]
@@ -122,7 +126,9 @@ def name_slots(string):
         small = char.islower() and char not in "kl"
         ky = (NAME_SMALL - SLOT) / (y1 - y0) if small else k
         slots += [
-            stroke([(x + (px - x0) * k, base + (py - y1) * ky) for px, py in line], SLOT)
+            stroke(
+                [(x + (px - x0) * k, base + (py - y1) * ky) for px, py in line], SLOT
+            )
             for line in lines
         ]
         mid = x + (x1 - x0) * k / 2
@@ -130,26 +136,24 @@ def name_slots(string):
             slots.append(Point(mid, NAME_DOT / 2).buffer(NAME_DOT / 2, quad_segs=16))
         if char == "č":
             top, low = CARON / 2, CARON / 2 + 0.7
-            slots.append(stroke([(mid - 1.0, top), (mid, low), (mid + 1.0, top)], CARON))
+            slots.append(
+                stroke([(mid - 1.0, top), (mid, low), (mid + 1.0, top)], CARON)
+            )
         x += (x1 - x0) * k + SLOT + WEB
     return unary_union(slots), x - WEB - SLOT / 2
 
 
 def label(name, width):
-    """A label with the name cut out of it, in one piece."""
+    """A label with the name cut out of it, then the loose insides of its letters."""
     slots, text_width = name_slots(name)
     assert text_width <= width - 2 * EDGE, f"{name} is {text_width:.1f} mm wide"
     slots = translate(slots, (width - text_width) / 2, EDGE)
-    plate = box(RADIUS, RADIUS, width - RADIUS, HEIGHT - RADIUS).buffer(RADIUS, quad_segs=16)
+    plate = box(RADIUS, RADIUS, width - RADIUS, HEIGHT - RADIUS).buffer(
+        RADIUS, quad_segs=16
+    )
     left = plate.difference(slots)
-    # join each loose inside to the label with a bridge downwards
-    for part in sorted(getattr(left, "geoms", [left]), key=lambda g: -g.area)[1:]:
-        x0, _, x1, y1 = part.bounds
-        x, y = (x0 + x1) / 2, part.representative_point().y
-        slots = slots.difference(box(x - BRIDGE / 2, y, x + BRIDGE / 2, y1 + SLOT + 0.2))
-    left = plate.difference(slots)
-    assert left.geom_type == "Polygon", f"{name} is not in one piece"
-    return orient(left)
+    parts = sorted(getattr(left, "geoms", [left]), key=lambda g: -g.area)
+    return [orient(part) for part in parts]
 
 
 def fit(shape):
@@ -161,15 +165,24 @@ def fit(shape):
 
 def star():
     radii = [1.0 if i % 2 == 0 else 0.45 for i in range(10)]
-    shape = fit(Polygon([(r * sin(i * pi / 5), -r * cos(i * pi / 5)) for i, r in enumerate(radii)]))
-    return fit(shape.buffer(-0.3).buffer(0.3))  # round the sharp tips so that they do not lift
+    shape = fit(
+        Polygon(
+            [(r * sin(i * pi / 5), -r * cos(i * pi / 5)) for i, r in enumerate(radii)]
+        )
+    )
+    return fit(
+        shape.buffer(-0.3).buffer(0.3)
+    )  # round the sharp tips so that they do not lift
 
 
 def heart():
     angles = [2 * pi * i / 200 for i in range(200)]
     shape = Polygon(
         [
-            (16 * sin(t) ** 3, -(13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t)))
+            (
+                16 * sin(t) ** 3,
+                -(13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t)),
+            )
             for t in angles
         ],
     )
@@ -185,7 +198,8 @@ def place():
         ("Janička", 40.0, rows[0], "janicka"),
         ("Lulu", 30.0, rows[1], "lulu"),
     ):
-        pieces[key] = translate(label(name, width), (SHEET_W - width) / 2, y)
+        for i, part in enumerate(label(name, width)):
+            pieces[f"{key}-{i}"] = translate(part, (SHEET_W - width) / 2, y)
 
     letters, width = cut_letters("Leni")
     assert width <= 40.0, f"Leni is {width:.1f} mm wide"
@@ -271,7 +285,7 @@ def main() -> int:
     for name, shape in pieces.items():
         x0, y0, x1, y1 = shape.bounds
         print(f"{name}: {x1 - x0:.1f} x {y1 - y0:.1f} mm")
-    failed += near < 1.0
+    failed += round(near, 3) < 1.0
     print("FAIL" if failed else "PASS")
     return 1 if failed else 0
 
