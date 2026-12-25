@@ -32,7 +32,7 @@ To get a file, click its name in the table. Then click the download button.
 
 | Project | File to upload | Size in Design Space | Pen layers | Cut layer |
 |---|---|---|---|---|
-| **[name-labels](home/name-labels/README.md)**: five stickers 1 cm high, the names Janička, Lulu and Leni, a star and a heart, permanent vinyl in black, white and gold, cuts only | [sheet.svg](home/name-labels/sheet.svg) | W 4 cm, H 6.2 cm | none | 3: black (the labels with the names cut out, the heart), white (the letters of Leni), gold (the star) |
+| **[name-labels](home/name-labels/README.md)**: five stickers 1 cm high, the names Janička, Lulu and Leni, a star and a heart, permanent vinyl in black, white and gold, cuts only | [sheet.svg](home/name-labels/sheet.svg) | W 4.5 cm, H 6.2 cm | none | 4: black (Janička alone), black (Lulu, the heart), white (the letters of Leni), gold (the star) |
 
 Design Space has no project file that you can download or share.
 Your saved project is a copy that you make from the SVG file.

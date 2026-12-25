@@ -6,8 +6,8 @@
 
 Run: uv run --script generate.py
 Cuts only. Janička and Lulu are one-piece labels with the name cut out of them.
-Leni is cut letter by letter. A star and a heart are cut shapes. Each colour is one layer. No sticker is
-larger than 40 x 10 mm, and nothing else is cut.
+Leni is cut letter by letter. A star and a heart are cut shapes. Janička has its own layer, then one layer
+for each colour. No sticker is larger than 40 x 10 mm, except Janička at 45 x 10 mm.
 Writes the Design Space sheet, a preview and analysis files, then measures every piece with the
 design-cricut checker. Exits nonzero on any failure.
 """
@@ -29,7 +29,9 @@ CHECKER = Path.home() / ".agents/skills/design-cricut/scripts/check_design.py"
 FONT = OUT / "../../christmas/dress-voucher/ReliefSingleLine.svg"
 
 HEIGHT = 10.0  # every label and shape
-MAX_WIDTH = 40.0  # no sticker is wider
+MAX_WIDTH = 40.0  # no other sticker is wider
+JANICKA_WIDTH = 45.0
+STRETCH = 1.12  # widens the letters of Janička: easier to weed
 RADIUS = 2.0  # label corners
 LETTER = 1.5  # stroke width of the single letters
 LETTER_GAP = 1.2
@@ -44,7 +46,7 @@ CARON = 0.8  # stroke width of the caron
 HOOK = 220  # font units: where the top hook of a cut-out a ends
 GAP = 3.0  # between the stickers
 
-COLOURS = {"black": "#111111", "white": "#ffffff", "gold": "#c9a227"}
+COLOURS = {"janicka": "#111111", "black": "#111111", "white": "#ffffff", "gold": "#c9a227"}
 
 FONT_GLYPHS = {
     g.get("unicode"): (float(g.get("horiz-adv-x", 280)), g.get("d", ""))
@@ -106,7 +108,7 @@ def cut_letters(string):
     return letters, x - LETTER_GAP - LETTER / 2
 
 
-def name_slots(string):
+def name_slots(string, stretch):
     """The openings that spell a name, HEIGHT - 2 * EDGE mm tall, from x = 0, and their width."""
     tall = HEIGHT - 2 * EDGE
     base = tall - SLOT / 2
@@ -128,11 +130,11 @@ def name_slots(string):
         ky = (NAME_SMALL - SLOT) / (y1 - y0) if small else k
         slots += [
             stroke(
-                [(x + (px - x0) * k, base + (py - y1) * ky) for px, py in line], SLOT
+                [(x + (px - x0) * k * stretch, base + (py - y1) * ky) for px, py in line], SLOT
             )
             for line in lines
         ]
-        mid = x + (x1 - x0) * k / 2
+        mid = x + (x1 - x0) * k * stretch / 2
         if char == "i":
             slots.append(Point(mid, NAME_DOT / 2).buffer(NAME_DOT / 2, quad_segs=16))
         if char == "č":
@@ -140,13 +142,13 @@ def name_slots(string):
             slots.append(
                 stroke([(mid - 1.0, top), (mid, low), (mid + 1.0, top)], CARON)
             )
-        x += (x1 - x0) * k + SLOT + WEB
+        x += (x1 - x0) * k * stretch + SLOT + WEB
     return unary_union(slots), x - WEB - SLOT / 2
 
 
-def label(name, width):
+def label(name, width, stretch=1.0):
     """A label with the name cut out of it, then the loose insides of its letters."""
-    slots, text_width = name_slots(name)
+    slots, text_width = name_slots(name, stretch)
     assert text_width <= width - 2 * EDGE, f"{name} is {text_width:.1f} mm wide"
     slots = translate(slots, (width - text_width) / 2, EDGE)
     plate = box(RADIUS, RADIUS, width - RADIUS, HEIGHT - RADIUS).buffer(
@@ -191,28 +193,28 @@ def heart():
 
 
 def stack(rows):
-    """Put stickers under each other, centred on MAX_WIDTH. Returns name -> part and the height."""
+    """Put stickers under each other, centred on the widest. Returns name -> part and the height."""
     parts, y = {}, 0.0
     for row in rows:
         x0, y0, x1, y1 = unary_union(list(row.values())).bounds
-        assert x1 - x0 <= MAX_WIDTH + 0.001, f"{list(row)[0]} is {x1 - x0:.2f} mm wide"
+        limit = JANICKA_WIDTH if list(row)[0].startswith("janicka") else MAX_WIDTH
+        assert x1 - x0 <= limit + 0.001, f"{list(row)[0]} is {x1 - x0:.2f} mm wide"
         assert y1 - y0 <= HEIGHT + 0.001, f"{list(row)[0]} is {y1 - y0:.2f} mm tall"
         for name, part in row.items():
-            parts[name] = translate(part, (MAX_WIDTH - (x1 - x0)) / 2 - x0, y - y0)
+            parts[name] = translate(part, (JANICKA_WIDTH - (x1 - x0)) / 2 - x0, y - y0)
         y += y1 - y0 + GAP
     return parts, y - GAP
 
 
 def place():
     """colour -> name -> cut piece, the colours under each other on the sheet."""
-    names = {
-        key: {f"{key}-{i}": part for i, part in enumerate(label(name, width))}
-        for key, name, width in (("janicka", "Janička", MAX_WIDTH), ("lulu", "Lulu", 30.0))
-    }
+    janicka = label("Janička", JANICKA_WIDTH, STRETCH)
+    lulu = label("Lulu", 30.0)
     letters, width = cut_letters("Leni")
     leni = {f"leni-{i}-{j}": part for i, parts in enumerate(letters) for j, part in enumerate(parts)}
     blocks = {
-        "black": [names["janicka"], names["lulu"], {"heart": heart()}],
+        "janicka": [{f"janicka-{i}": part for i, part in enumerate(janicka)}],
+        "black": [{f"lulu-{i}": part for i, part in enumerate(lulu)}, {"heart": heart()}],
         "white": [leni],
         "gold": [{"star": star()}],
     }
