@@ -2,11 +2,11 @@
 # requires-python = ">=3.10"
 # dependencies = ["shapely>=2.1,<3", "svgpathtools>=1.6"]
 # ///
-"""Generate five small vinyl labels on one sheet, Cricut Maker 5.
+"""Generate five small stickers on one sheet of permanent vinyl, Cricut Maker 5.
 
 Run: uv run --script generate.py
-Janička and Lulu are one-piece labels with the name in pen. Leni is cut letter by letter.
-A star and a heart are cut shapes. A weeding box is cut around all of them.
+Cuts only. Janička and Lulu are one-piece labels with the name cut out of them.
+Leni is cut letter by letter. A star and a heart are cut shapes. A weeding box is cut around all.
 Writes the Design Space sheet, a preview and analysis files, then measures every piece with the
 design-cricut checker. Exits nonzero on any failure.
 """
@@ -29,18 +29,22 @@ FONT = OUT / "../../christmas/dress-voucher/ReliefSingleLine.svg"
 
 HEIGHT = 10.0  # every label and shape
 RADIUS = 2.0  # label corners
-LETTER = 1.5  # stroke width of the cut letters
+LETTER = 1.5  # stroke width of the single letters
 LETTER_GAP = 1.2
-DOT = 1.7  # diameter of the dot of the i
-SMALL = 7.2  # height of e, n and the stem of the i, so that the dot has room
-PEN_TIP = 0.4
-INK_CLEAR = 1.0  # ink edge to cut edge
+DOT = 1.7  # diameter of the dot of the single i
+SMALL = 7.2  # height of e, n and the stem of the single i, so that the dot has room
+EDGE = 1.0  # vinyl left between a cut-out name and the label edge
+SLOT = 1.0  # stroke width of a name cut out of a label
+WEB = 0.9  # vinyl left between two letters of a cut-out name
+NAME_SMALL = 5.6  # height of the lowercase letters of a cut-out name
+NAME_DOT = 1.2
+CARON = 0.8  # stroke width of the caron
+BRIDGE = 1.0  # holds the inside of an "a" to its label
+HOOK = 220  # font units: where the top hook of a cut-out a ends
 MARGIN, GAP = 3.0, 3.0  # around and between the pieces
-TICK = 1.5  # pen ticks on the weeding box: they give the pen layer the size of the sheet
 SHEET_W, SHEET_H = 40.0 + 2 * MARGIN, 4 * HEIGHT + 3 * GAP + 2 * MARGIN
 
-FILL = "#f4b6c8"
-INK = "#222222"
+FILL = "#c2185b"
 
 FONT_GLYPHS = {
     g.get("unicode"): (float(g.get("horiz-adv-x", 280)), g.get("d", ""))
@@ -65,32 +69,19 @@ def bounds(lines):
     return unary_union([LineString(line) for line in lines]).bounds
 
 
-def pen_name(string, width):
-    """Pen lines of a name, as large as fits in a width x HEIGHT label."""
-    lines, x = [], 0.0
-    for char in string:
-        lines += [[(px + x, py) for px, py in line] for line in strokes(char)]
-        x += FONT_GLYPHS[char][0]
-    x0, y0, x1, y1 = bounds(lines)
-    room = 2 * (INK_CLEAR + PEN_TIP / 2) + 0.1
-    f = min((width - room - 1.0) / (x1 - x0), (HEIGHT - room) / (y1 - y0))
-    return [
-        [
-            (width / 2 + (px - (x0 + x1) / 2) * f, HEIGHT / 2 + (py - (y0 + y1) / 2) * f)
-            for px, py in line
-        ]
-        for line in lines
-    ]
+def stem(lines):
+    """The tallest line of an i: the letter without its dot."""
+    return [max(lines, key=lambda line: bounds([line])[3] - bounds([line])[1])]
+
+
+def stroke(points, width):
+    return LineString(points).buffer(width / 2, quad_segs=16)
 
 
 def cut_letters(string):
     """One list of solid parts for each letter, together HEIGHT mm tall, and the word width."""
-    raw = [strokes(char) for char in string]
     # the font dot is too close to the stem at this size: keep the stem, add a dot of our own
-    raw = [
-        [max(lines, key=lambda line: bounds([line])[3] - bounds([line])[1])] if char == "i" else lines
-        for char, lines in zip(string, raw)
-    ]
+    raw = [stem(strokes(c)) if c == "i" else strokes(c) for c in string]
     boxes = [bounds(lines) for lines in raw]
     top = min(b[1] for b in boxes)
     k = (HEIGHT - LETTER) / (max(b[3] for b in boxes) - top)
@@ -100,9 +91,7 @@ def cut_letters(string):
         ky = (SMALL - LETTER) / (y1 - y0) if char.islower() else k
         solid = unary_union(
             [
-                LineString(
-                    [(x + (px - x0) * k, base + (py - y1) * ky) for px, py in line],
-                ).buffer(LETTER / 2, quad_segs=16)
+                stroke([(x + (px - x0) * k, base + (py - y1) * ky) for px, py in line], LETTER)
                 for line in lines
             ],
         )
@@ -114,8 +103,53 @@ def cut_letters(string):
     return letters, x - LETTER_GAP - LETTER / 2
 
 
-def label(width):
-    return orient(box(RADIUS, RADIUS, width - RADIUS, HEIGHT - RADIUS).buffer(RADIUS, quad_segs=16))
+def name_slots(string):
+    """The openings that spell a name, HEIGHT - 2 * EDGE mm tall, from x = 0, and their width."""
+    tall = HEIGHT - 2 * EDGE
+    base = tall - SLOT / 2
+    # č is a c with a caron of our own, i is a stem with a dot of our own
+    raw = [strokes("c" if c == "č" else c) for c in string]
+    raw = [stem(lines) if c == "i" else lines for c, lines in zip(string, raw)]
+    # shorten the top hook of the a: it leaves a tongue of vinyl with a neck that tears
+    raw = [
+        [[(px, py) for px, py in line if px >= HOOK or py > -400] for line in lines] if c == "a" else lines
+        for c, lines in zip(string, raw)
+    ]
+    boxes = [bounds(lines) for lines in raw]
+    k = (tall - SLOT) / (max(b[3] for b in boxes) - min(b[1] for b in boxes))
+    slots, x = [], SLOT / 2
+    for char, lines, (x0, y0, x1, y1) in zip(string, raw, boxes):
+        small = char.islower() and char not in "kl"
+        ky = (NAME_SMALL - SLOT) / (y1 - y0) if small else k
+        slots += [
+            stroke([(x + (px - x0) * k, base + (py - y1) * ky) for px, py in line], SLOT)
+            for line in lines
+        ]
+        mid = x + (x1 - x0) * k / 2
+        if char == "i":
+            slots.append(Point(mid, NAME_DOT / 2).buffer(NAME_DOT / 2, quad_segs=16))
+        if char == "č":
+            top, low = CARON / 2, CARON / 2 + 0.7
+            slots.append(stroke([(mid - 1.0, top), (mid, low), (mid + 1.0, top)], CARON))
+        x += (x1 - x0) * k + SLOT + WEB
+    return unary_union(slots), x - WEB - SLOT / 2
+
+
+def label(name, width):
+    """A label with the name cut out of it, in one piece."""
+    slots, text_width = name_slots(name)
+    assert text_width <= width - 2 * EDGE, f"{name} is {text_width:.1f} mm wide"
+    slots = translate(slots, (width - text_width) / 2, EDGE)
+    plate = box(RADIUS, RADIUS, width - RADIUS, HEIGHT - RADIUS).buffer(RADIUS, quad_segs=16)
+    left = plate.difference(slots)
+    # join each loose inside to the label with a bridge downwards
+    for part in sorted(getattr(left, "geoms", [left]), key=lambda g: -g.area)[1:]:
+        x0, _, x1, y1 = part.bounds
+        x, y = (x0 + x1) / 2, part.representative_point().y
+        slots = slots.difference(box(x - BRIDGE / 2, y, x + BRIDGE / 2, y1 + SLOT + 0.2))
+    left = plate.difference(slots)
+    assert left.geom_type == "Polygon", f"{name} is not in one piece"
+    return orient(left)
 
 
 def fit(shape):
@@ -143,17 +177,15 @@ def heart():
 
 
 def place():
-    """(name -> cut piece, pen lines) on the sheet."""
-    pieces, pen = {}, []
+    """name -> cut piece on the sheet."""
+    pieces = {}
     rows = [MARGIN + i * (HEIGHT + GAP) for i in range(4)]
 
     for name, width, y, key in (
         ("Janička", 40.0, rows[0], "janicka"),
         ("Lulu", 30.0, rows[1], "lulu"),
     ):
-        x = (SHEET_W - width) / 2
-        pieces[key] = translate(label(width), x, y)
-        pen += [[(px + x, py + y) for px, py in line] for line in pen_name(name, width)]
+        pieces[key] = translate(label(name, width), (SHEET_W - width) / 2, y)
 
     letters, width = cut_letters("Leni")
     assert width <= 40.0, f"Leni is {width:.1f} mm wide"
@@ -163,16 +195,12 @@ def place():
 
     pieces["star"] = translate(star(), SHEET_W / 2 - 14, rows[3])
     pieces["heart"] = translate(heart(), SHEET_W / 2 + 3, rows[3])
-    return pieces, pen
-
-
-def d_open(lines):
-    return " ".join("M" + " L".join(f"{x:.3f} {y:.3f}" for x, y in line) for line in lines)
+    return pieces
 
 
 def d_cut(shapes):
     return " ".join(
-        d_open([ring.coords[:-1]]) + " Z"
+        "M" + " L".join(f"{x:.3f} {y:.3f}" for x, y in ring.coords[:-1]) + " Z"
         for shape in shapes
         for ring in (shape.exterior, *shape.interiors)
     )
@@ -189,34 +217,20 @@ def svg(width, height, *body):
     )
 
 
-def pen_path(lines):
-    return (
-        f'<path id="pen-black" fill="none" stroke="{INK}" stroke-width="{PEN_TIP}" '
-        f'stroke-linecap="round" stroke-linejoin="round" d="{d_open(lines)}"/>'
-    )
-
-
-def check(name, shape, pen):
+def check(name, shape):
     """Write one piece as its own analysis file and measure it."""
     x0, y0, x1, y1 = shape.bounds
-    inside = [
-        [(px - x0, py - y0) for px, py in line]
-        for line in pen
-        if shape.contains(LineString(line))
-    ]
     path = OUT / "pieces" / f"{name}.svg"
     path.write_text(
         svg(
             round(x1 - x0, 3),
             round(y1 - y0, 3),
             f'<path id="cut" fill="{FILL}" d="{d_cut([orient(translate(shape, -x0, -y0))])}"/>',
-            *([pen_path(inside)] if inside else []),
         ),
     )
     run = subprocess.run(
         [sys.executable, CHECKER, path, "--size-mm", f"{x1 - x0:.3f}", f"{y1 - y0:.3f}",
-         "--mat", "12x12", "--hole-mm", "1.0", "--bridge-mm", "1.2", "--edge-mm", "1.0",
-         "--ink-mm", str(INK_CLEAR)],
+         "--mat", "12x12", "--hole-mm", "0.75", "--bridge-mm", "0.8", "--edge-mm", "0.8"],
         capture_output=True,
         text=True,
     )  # fmt: skip
@@ -225,36 +239,35 @@ def check(name, shape, pen):
 
 
 def main() -> int:
-    pieces, pen = place()
+    pieces = place()
     w, h = SHEET_W, SHEET_H
     frame = orient(box(0, 0, w, h))
-    ticks = [[(0, TICK), (0, 0), (TICK, 0)], [(w - TICK, h), (w, h), (w, h - TICK)]]
 
     (OUT / "sheet.svg").write_text(
         svg(
             w,
             h,
             f'<path id="cut" fill="{FILL}" fill-rule="evenodd" d="{d_cut([frame, *pieces.values()])}"/>',
-            pen_path(pen + ticks),
         ),
     )
     (OUT / "preview.svg").write_text(
         svg(
             w,
             h,
-            f'<rect width="{w:g}" height="{h:g}" fill="#b8c4cc"/>',
-            f'<path fill="#ffffff" stroke="#555555" stroke-width="0.15" d="{d_cut(pieces.values())}"/>',
-            pen_path(pen),
+            f'<rect width="{w:g}" height="{h:g}" fill="#e8edf0"/>',
+            f'<path fill="{FILL}" fill-rule="evenodd" d="{d_cut(pieces.values())}"/>',
         ),
     )
 
     (OUT / "pieces").mkdir(exist_ok=True)
-    failed = sum(check(name, shape, pen) for name, shape in pieces.items())
+    for old in (OUT / "pieces").glob("*.svg"):
+        old.unlink()
+    failed = sum(check(name, shape) for name, shape in pieces.items())
 
     shapes = list(pieces.values())
     near = min(a.distance(b) for i, a in enumerate(shapes) for b in shapes[i + 1 :])
     near = min(near, min(frame.exterior.distance(s) for s in shapes))
-    print(f"closest cuts: {near:.2f} mm")
+    print(f"closest pieces: {near:.2f} mm")
     for name, shape in pieces.items():
         x0, y0, x1, y1 = shape.bounds
         print(f"{name}: {x1 - x0:.1f} x {y1 - y0:.1f} mm")
