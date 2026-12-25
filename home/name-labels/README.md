@@ -4,7 +4,7 @@ Five small stickers: the labels "Janička" and "Lulu", the name "Leni" in single
 All of them are cuts only. No pen.
 
 - File to upload: [sheet.svg](sheet.svg)
-- Size in Design Space: W 4.6 cm, H 8 cm
+- Size in Design Space: W 4 cm, H 6.2 cm
 - Material: permanent vinyl in three colours. Cut a piece of each:
   black at least 7 x 7 cm, white at least 5 x 4 cm, gold at least 4 x 4 cm
 
@@ -23,11 +23,11 @@ Black letters do not show on a dark surface. Put these two labels on a light sur
 
 | Layer | Operation | Vinyl | What the layer cuts |
 |---|---|---|---|
-| cut-black | Basic Cut | black | "Janička" with the insides of the two "a", "Lulu", the heart and a frame around them |
-| cut-white | Basic Cut | white | the letters of "Leni" and a frame around them |
-| cut-gold | Basic Cut | gold | the star and a frame around it |
+| cut-black | Basic Cut | black | "Janička" with the insides of the two "a", "Lulu" and the heart |
+| cut-white | Basic Cut | white | the letters of "Leni" |
+| cut-gold | Basic Cut | gold | the star |
 
-The frames make it easy to peel off the waste.
+No sticker is larger than 4 x 1 cm. The size of the upload is larger only because the stickers are in a column.
 
 ## Steps
 
@@ -41,8 +41,8 @@ a weeding tool (or a pin) and transfer tape.
 3. Click **Browse** and select `sheet.svg`. Click **Continue**, then click **Upload**.
    Expected result: the design is on the Canvas.
    If it is not there, select it in your uploads and click **Add to Canvas**.
-4. Select the design. Make sure that W above the Canvas is 4.6 cm and H is 8 cm.
-   If it is not, keep the lock between W and H closed and type 4.6 for W.
+4. Select the design. Make sure that W above the Canvas is 4 cm and H is 6.2 cm.
+   If it is not, keep the lock between W and H closed and type 4 for W.
 5. Make sure that the Layers panel shows three layers: black, white and gold. Each shows Basic Cut.
 6. Save the project.
 7. Click **Make**. Do not touch the machine.
@@ -70,7 +70,8 @@ To stop a job at any time, click Cancel in Design Space. Wait until the machine 
 
 Weed means: remove the vinyl that is not part of a sticker. Leave the stickers on the backing paper.
 
-16. On each colour, peel off the vinyl between the frame and the stickers. Keep the dot of the "i".
+16. On each colour, peel off the vinyl around the stickers. Peel slowly and keep the small stickers
+    on the paper. Keep the dot of the "i".
 17. With the weeding tool, lift out all the letters of "Janička", with the dot and the hook above the "č".
     Keep the small piece inside each "a". It is part of the sticker.
 18. Lift out all the letters of "Lulu".

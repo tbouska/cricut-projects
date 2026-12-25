@@ -6,7 +6,8 @@
 
 Run: uv run --script generate.py
 Cuts only. Janička and Lulu are one-piece labels with the name cut out of them.
-Leni is cut letter by letter. A star and a heart are cut shapes. Each colour is one layer with a weeding box of its own.
+Leni is cut letter by letter. A star and a heart are cut shapes. Each colour is one layer. No sticker is
+larger than 40 x 10 mm, and nothing else is cut.
 Writes the Design Space sheet, a preview and analysis files, then measures every piece with the
 design-cricut checker. Exits nonzero on any failure.
 """
@@ -28,6 +29,7 @@ CHECKER = Path.home() / ".agents/skills/design-cricut/scripts/check_design.py"
 FONT = OUT / "../../christmas/dress-voucher/ReliefSingleLine.svg"
 
 HEIGHT = 10.0  # every label and shape
+MAX_WIDTH = 40.0  # no sticker is wider
 RADIUS = 2.0  # label corners
 LETTER = 1.5  # stroke width of the single letters
 LETTER_GAP = 1.2
@@ -40,7 +42,7 @@ NAME_SMALL = 5.6  # height of the lowercase letters of a cut-out name
 NAME_DOT = 1.2
 CARON = 0.8  # stroke width of the caron
 HOOK = 220  # font units: where the top hook of a cut-out a ends
-MARGIN, GAP = 3.0, 3.0  # around and between the pieces, and between the weeding boxes
+GAP = 3.0  # between the stickers
 
 COLOURS = {"black": "#111111", "white": "#ffffff", "gold": "#c9a227"}
 
@@ -189,25 +191,25 @@ def heart():
 
 
 def stack(rows):
-    """Put rows of parts under each other, centred in a weeding box. Returns width, height, parts."""
-    sizes = [unary_union(list(row.values())).bounds for row in rows]
-    width = max(x1 - x0 for x0, _, x1, _ in sizes) + 2 * MARGIN
-    parts, y = {}, MARGIN
-    for row, (x0, y0, x1, y1) in zip(rows, sizes):
+    """Put stickers under each other, centred on MAX_WIDTH. Returns name -> part and the height."""
+    parts, y = {}, 0.0
+    for row in rows:
+        x0, y0, x1, y1 = unary_union(list(row.values())).bounds
+        assert x1 - x0 <= MAX_WIDTH + 0.001, f"{list(row)[0]} is {x1 - x0:.2f} mm wide"
+        assert y1 - y0 <= HEIGHT + 0.001, f"{list(row)[0]} is {y1 - y0:.2f} mm tall"
         for name, part in row.items():
-            parts[name] = translate(part, (width - (x1 - x0)) / 2 - x0, y - y0)
+            parts[name] = translate(part, (MAX_WIDTH - (x1 - x0)) / 2 - x0, y - y0)
         y += y1 - y0 + GAP
-    return width, y - GAP + MARGIN, parts
+    return parts, y - GAP
 
 
 def place():
-    """colour -> (weeding box, name -> cut piece), the boxes under each other on the sheet."""
+    """colour -> name -> cut piece, the colours under each other on the sheet."""
     names = {
         key: {f"{key}-{i}": part for i, part in enumerate(label(name, width))}
-        for key, name, width in (("janicka", "Janička", 40.0), ("lulu", "Lulu", 30.0))
+        for key, name, width in (("janicka", "Janička", MAX_WIDTH), ("lulu", "Lulu", 30.0))
     }
     letters, width = cut_letters("Leni")
-    assert width <= 40.0, f"Leni is {width:.1f} mm wide"
     leni = {f"leni-{i}-{j}": part for i, parts in enumerate(letters) for j, part in enumerate(parts)}
     blocks = {
         "black": [names["janicka"], names["lulu"], {"heart": heart()}],
@@ -217,10 +219,8 @@ def place():
 
     placed, y = {}, 0.0
     for colour, rows in blocks.items():
-        width, height, parts = stack(rows)
-        x = (40.0 + 2 * MARGIN - width) / 2  # centred below the widest box, for the preview
-        frame = orient(box(x, y, x + width, y + height))
-        placed[colour] = frame, {name: translate(part, x, y) for name, part in parts.items()}
+        parts, height = stack(rows)
+        placed[colour] = {name: translate(part, 0, y) for name, part in parts.items()}
         y += height + GAP
     return placed
 
@@ -267,8 +267,13 @@ def check(name, shape, fill):
 
 def main() -> int:
     placed = place()
-    w = max(frame.bounds[2] for frame, _ in placed.values())
-    h = max(frame.bounds[3] for frame, _ in placed.values())
+    # crop to the stickers, so that the sheet has no empty border
+    x0, y0, x1, y1 = unary_union([p for pieces in placed.values() for p in pieces.values()]).bounds
+    placed = {
+        colour: {name: translate(p, -x0, -y0) for name, p in pieces.items()}
+        for colour, pieces in placed.items()
+    }
+    w, h = round(x1 - x0, 3), round(y1 - y0, 3)
 
     (OUT / "sheet.svg").write_text(
         svg(
@@ -276,8 +281,8 @@ def main() -> int:
             h,
             *[
                 f'<path id="cut-{colour}" fill="{COLOURS[colour]}" fill-rule="evenodd" '
-                f'd="{d_cut([frame, *pieces.values()])}"/>'
-                for colour, (frame, pieces) in placed.items()
+                f'd="{d_cut(pieces.values())}"/>'
+                for colour, pieces in placed.items()
             ],
         ),
     )
@@ -288,7 +293,7 @@ def main() -> int:
             f'<rect width="{w:g}" height="{h:g}" fill="#b8c4cc"/>',
             *[
                 f'<path fill="{COLOURS[colour]}" fill-rule="evenodd" d="{d_cut(pieces.values())}"/>'
-                for colour, (_, pieces) in placed.items()
+                for colour, pieces in placed.items()
             ],
         ),
     )
@@ -297,13 +302,12 @@ def main() -> int:
     for old in (OUT / "pieces").glob("*.svg"):
         old.unlink()
     failed = 0
-    for colour, (frame, pieces) in placed.items():
+    for colour, pieces in placed.items():
         failed += sum(check(name, shape, COLOURS[colour]) for name, shape in pieces.items())
         shapes = list(pieces.values())
         gaps = [a.distance(b) for i, a in enumerate(shapes) for b in shapes[i + 1 :]]
-        near = min(gaps + [frame.exterior.distance(s) for s in shapes])
-        x0, y0, x1, y1 = frame.bounds
-        print(f"{colour}: box {x1 - x0:.1f} x {y1 - y0:.1f} mm, closest pieces {near:.2f} mm")
+        near = min(gaps, default=GAP)
+        print(f"{colour}: closest pieces {near:.2f} mm")
         failed += round(near, 3) < 1.0
         for name, shape in pieces.items():
             x0, y0, x1, y1 = shape.bounds
