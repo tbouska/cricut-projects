@@ -26,6 +26,14 @@ To get a file, click its name in the table. Then click the download button.
 | **[spa-voucher](christmas/spa-voucher/README.md)**: Czech money card towards a lavender spa weekend, holds a 16.5 x 7.5 cm banknote by its corners, for a 22 x 11 cm envelope, one A4 sheet, light blue cardstock | [sheet.svg](christmas/spa-voucher/sheet.svg) | W 10.5 cm, H 21.5 cm (the card lies on its side) | 3: blue, purple, green | the card |
 | **advent-tree test tag**: small practice piece (optional) | [advent-tree-test-tag.svg](christmas/advent-tree/advent-tree-test-tag.svg) | W 11 cm, H 3.4 cm | 2: black, green | the tag |
 
+### home
+
+<img src="home/name-labels/preview.svg" alt="Stickers with the names Janička, Lulu and Leni, a star and a heart" width="330">
+
+| Project | File to upload | Size in Design Space | Pen layers | Cut layer |
+|---|---|---|---|---|
+| **[name-labels](home/name-labels/README.md)**: five stickers 1 cm high, the names Janička, Lulu and Leni, a star and a heart, white writable vinyl | [sheet.svg](home/name-labels/sheet.svg) | W 4.6 cm, H 5.5 cm | 1: black, the names Janička and Lulu | the labels, the letters of Leni, the star, the heart and a frame |
+
 Design Space has no project file that you can download or share.
 Your saved project is a copy that you make from the SVG file.
 If a file here changes after you made your project, your project is old.
@@ -130,4 +138,4 @@ Do not sell the files or the things that you make from them.
 
 The letters of deda-tag come from the font Nunito (weight 650). Nunito is under the SIL Open Font License 1.1 (`christmas/deda-tag/OFL.txt`).
 
-The letters of dress-voucher and spa-voucher come from the font [Relief SingleLine](https://github.com/isdat-type/Relief-SingleLine), under the SIL Open Font License 1.1 (`christmas/dress-voucher/OFL.txt`).
+The letters of dress-voucher, spa-voucher and name-labels come from the font [Relief SingleLine](https://github.com/isdat-type/Relief-SingleLine), under the SIL Open Font License 1.1 (`christmas/dress-voucher/OFL.txt`).
