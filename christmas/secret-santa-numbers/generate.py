@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # dependencies = ["shapely>=2.1,<3"]
 # ///
 """Generate 20 Christmas number tags (cut outline + pen number) for one A4 sheet, Cricut Maker 5.

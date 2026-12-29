@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # dependencies = ["shapely>=2.1,<3", "svgpathtools>=1.6"]
 # ///
 """Generate a 215 x 105 mm spa weekend card that holds a banknote, Cricut Maker 5.

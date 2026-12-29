@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # dependencies = ["shapely>=2.1,<3", "fonttools>=4.50"]
 # ///
 """Generate a 60 x 130 mm Christmas tree tag in two layers, Cricut Maker 5, cut only.

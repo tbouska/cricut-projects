@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # dependencies = ["shapely>=2.1,<3", "svgpathtools>=1.6"]
 # ///
 """Generate a 205 x 95 mm Christmas dress voucher for a DL envelope, Cricut Maker 5.

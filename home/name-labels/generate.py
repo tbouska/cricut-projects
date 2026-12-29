@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # dependencies = ["shapely>=2.1,<3", "svgpathtools>=1.6"]
 # ///
 """Generate five small stickers from permanent vinyl in three colours, Cricut Maker 5.
