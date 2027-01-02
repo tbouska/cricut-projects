@@ -30,9 +30,12 @@ To get a file, click its name in the table. Then click the download button.
 
 <img src="home/name-labels/preview.svg" alt="Stickers with the names Janička, Lulu and Leni, a star and a heart" width="330">
 
+<img src="home/controller-numbers/preview.svg" alt="Black numbers 1 to 4 for game controllers, each in an 8 mm square" width="330">
+
 | Project | File to upload | Size in Design Space | Pen layers | Cut layer |
 |---|---|---|---|---|
 | **[name-labels](home/name-labels/README.md)**: five stickers 1 cm high, the names Janička, Lulu and Leni, a star and a heart, permanent vinyl in black, white and gold, cuts only | [sheet.svg](home/name-labels/sheet.svg) | W 4.5 cm, H 6.2 cm | none | 4: black (Janička alone), black (Lulu, the heart), white (the letters of Leni), gold (the star) |
+| **[controller-numbers](home/controller-numbers/README.md)**, black permanent vinyl numbers 1 to 4 for four controllers. Each fits an 8 × 8 mm space. | [sheet.svg](home/controller-numbers/sheet.svg) | W 3.35 cm, H 0.75 cm for the row | none | 4 black Basic Cut layers in one Attach group |
 
 Design Space has no project file that you can download or share.
 Your saved project is a copy that you make from the SVG file.
@@ -55,7 +58,7 @@ Then the drawing does not match the cut.
 
 You need:
 
-- A4 cardstock and a 30.5 x 30.5 cm (12 x 12 in) mat.
+- A4 cardstock and a 30.5 × 30.5 cm mat.
 - The cutting blade in the Tool Clamp (2).
 - One 0.4 mm pen for the Maker 5 for each pen colour that you use.
 
