@@ -34,6 +34,8 @@ The four numbers go in one **Attach** group. This keeps the spaces between them.
 ## Set up the four numbers
 
 1. Open **Cricut Design Space**. Click **New Project**. Select **Maker 5** on the Canvas.
+   If the ruler does not show cm, open your profile menu at the top right.
+   Select **Settings → Canvas → Units → Metric**. Close **Settings**.
 2. Click **Upload** on the left. Click **Upload Image**. Click **Browse**.
 3. Open **sheet.svg** from the controller numbers folder. Click **Continue**. Click **Upload**.
    If the row does not appear, select the image in your uploads. Click **Add to Canvas**.
@@ -45,6 +47,8 @@ The four numbers go in one **Attach** group. This keeps the spaces between them.
 7. Click a blank area of the Canvas. Press **Command+A** on Mac or **Ctrl+A** on Windows.
    Check that all four numbers are selected.
 8. Open **Operation** above the Canvas. Choose **Cut → Basic**. Each layer must show **Basic Cut**.
+   If you cannot see the labels, open your profile menu. Turn on **Settings → Canvas → Operation Type**.
+   Close **Settings**.
 9. Click the colour square beside **Operation**. Select **black** for all four numbers.
 10. With all four numbers selected, click **Attach** in **Layers**.
     Check that one **Attach** group contains 1, 2, 3 and 4.
@@ -92,6 +96,7 @@ The four numbers go in one **Attach** group. This keeps the spaces between them.
 
 | Steps | Source |
 |---|---|
+| 1, 8 | [Set the units and show the operation labels](https://help.cricut.com/hc/en-us/articles/360023589934). |
 | 1–5 | [Upload an SVG](https://help.cricut.com/hc/en-us/articles/360009556313). The sizes come from the number outlines in this file. |
 | 6–11 | [Set the operation](https://help.cricut.com/hc/en-us/articles/26922998476183) and [use Attach](https://help.cricut.com/hc/en-us/articles/360009380514). |
 | 12–17 | [Prepare the mat](https://help.cricut.com/hc/en-us/articles/26762475430167) and [choose the material](https://help.cricut.com/hc/en-us/articles/26751753338007). The vinyl size allows space around the row. |
