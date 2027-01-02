@@ -1,11 +1,12 @@
 # cricut-projects
 
-Pen-and-cut files for the Cricut Maker 5. Each project is one SVG file that you upload to Design Space.
+Vinyl and cardstock projects for the Cricut Maker 5. Upload one SVG file per project to Design Space.
 You can use the files if you name the author and do not sell them. See [Licence](#licence).
 
 ## Projects
 
 To get a file, click its name in the table. Then click the download button.
+For vinyl, click the project name to open its cutting instructions. Leave the pen holder empty.
 
 ### christmas
 
@@ -50,6 +51,8 @@ Design Space can show all its lines in black after the upload. Click one line la
 A `generate.py` file is the author's tool. You do not need it.
 
 ## Draw and cut in one load
+
+Use these steps for cardstock projects with pen layers.
 
 **The rule: put all layers in one Attach set. Start only when Design Space shows one load.**
 
